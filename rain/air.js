@@ -98,7 +98,7 @@ function field(scene,u,name,span,count,sea){
         // Soft world ceiling, independent of camera altitude. Keep nearby drops in front of the sky.
         fade*=1.-smoothstep(12.,26.,p.y);
         float skyRay=delta.y/max(.01,length(delta))${sea?'':'+horizon'};
-        fade*=1.-smoothstep(.015,.27,skyRay)*mix(.64,1.,smoothstep(4.,15.,length(delta)));
+        fade*=1.-smoothstep(.015,.24,skyRay)*mix(liquid>.5?.64:.92,1.,smoothstep(3.5,13.,length(delta)));
         vec3 outside=max(abs(p-${sea==='hill'?'vec3(-.5,0.,-2.))-vec3(3.53,3.63,2.1)':sea?'vec3(-1.2,0.,.26))-vec3(1.79,2.76,1.08)':'vec3(0.,0.,-1.955))-vec3(4.7,4.65,3.345)'},vec3(0.));
         fade*=smoothstep(0.,.32,length(outside));
         ${sea && sea!=='hill'?'if(p.y<1.85)fade*=smoothstep(.79,.94,length(p.xz-vec2(-4.077,.627)));':''}

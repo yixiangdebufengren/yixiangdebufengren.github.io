@@ -1,5 +1,5 @@
 import * as T from './three.js';
-import {harbour} from './harbour.js?v=p23a';
+import {harbour} from './harbour.js?v=ctrl3';
 
 // Project the lit shopfront onto the wet paving without a second scene render.
 const weather=`

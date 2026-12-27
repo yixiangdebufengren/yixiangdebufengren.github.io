@@ -45,7 +45,7 @@ void main(){
  zen=mix(zen,vec3(.029,.045,.086)+day*vec3(.26,.28,.30),wet);
  vec3 c=mix(haze,zen,1.-exp(-h*6.5))*(1.-.48*h);
  vec2 st=vec2(a,asin(clamp(d.y,-1.,1.)))*150.;float seed=hash(floor(st));
- c+=smoothstep(.958,1.,seed)*(1.-smoothstep(.025,.24,length(fract(st)-.5)))*(1.-day)*(1.-wet)*smoothstep(.01,.2,h)*(.72+.24*sin(seed*400.+tm));
+ c+=smoothstep(.958,1.,seed)*(1.-smoothstep(.025,.24,length(fract(st)-.5)))*(1.-day)*(1.-smoothstep(0.,.18,wet))*smoothstep(.01,.2,h)*(.72+.24*sin(seed*400.+tm));
  vec3 light=mix(vec3(.75,.88,1.),vec3(1.,.97,.7),day);light=mix(light,vec3(1.,.47,.12),rose);
  c+=light*(1.-wet)*(.28*exp(-9.*r)+.84*exp(-46.*r)+1.6*(1.-smoothstep(.024,.026,r)));
  if(h>.001&&h<.59){

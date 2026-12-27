@@ -2,18 +2,18 @@ import * as T from './three.js';
 
 // Each case holds three editions, left to right.
 export const drinks=[
- ['雾岭','白桃乌龙','MIST RIDGE','#257765','#ffb899','山腰的雾散了，桃香还停在杯沿。'],
- ['初晴','茉莉绿茶','SUNBREAK','#638642','#ffeb85','雨停后的第一阵风，带着一小朵茉莉。'],
- ['桂月','桂花红茶','AMBER MOON','#b74a2d','#ffd453','巷口的桂花树，把路灯染成了蜜色。'],
- ['夕照','血橙果汁','AFTERGLOW','#ce402c','#ffba34','最后一片晚霞，落进橙子里。'],
- ['岛屿','青柚果汁','ISLET','#448d75','#d8f16c','柚皮微苦，海风刚好。'],
- ['绯云','荔枝果汁','ROSE CLOUD','#b33761','#ffccd4','在云边剥开一颗冰凉的荔枝。'],
- ['夜航','深烘黑咖','NIGHT FLIGHT','#253148','#ec9959','末班飞机的灯，在窗上闪了两次。'],
- ['暖站','榛果拿铁','LAST STOP','#955732','#ffdb91','车站空了，还有一盏温暖的灯。'],
- ['暮雪','海盐奶咖','FIRST SNOW','#48567a','#a6e9f6','海盐化开，比第一场雪还轻。'],
- ['潮汐','海盐汽水','HIGH TIDE','#156299','#7ffff2','拉开一罐潮声，海就在耳边。'],
- ['星轨','葡萄汽水','STARDUST','#6a3b94','#ffa4de','气泡沿着星轨，升到夜空。'],
- ['夏夜','青柠汽水','MIDSUMMER','#08746d','#c4ff67','一轮青柠，在蝉鸣中慢慢升起。']
+ ['雾岭','白桃乌龙','MIST RIDGE','#257765','#ffb899','山腰起雾的时候，甜意还停在还没说出口的话里。'],
+ ['初晴','茉莉绿茶','SUNBREAK','#638642','#ffeb85','暴雨停歇后的第一阵晚风，顺手捎来一小朵茉莉。'],
+ ['桂月','桂花红茶','AMBER MOON','#b74a2d','#ffd453','路灯把整条巷子染成蜜色，你走过去，满身都是秋天的味道。'],
+ ['夕照','血橙果汁','AFTERGLOW','#ce402c','#ffba34','把没来得及一起看完的那片晚霞，偷偷封进这一罐里。'],
+ ['岛屿','青柚果汁','ISLET','#448d75','#d8f16c','柚皮带着一点恰到好处的微苦，像海风吹过汐见站的黄昏。'],
+ ['绯云','荔枝果汁','ROSE CLOUD','#b33761','#ffccd4','云边透出一点绯红时，咬开一颗冰凉清甜的盛夏。'],
+ ['夜航','深烘黑咖','NIGHT FLIGHT','#253148','#ec9959','末班飞机的尾灯在窗上闪过两次，今晚还不想那么早睡。'],
+ ['暖站','榛果拿铁','LAST STOP','#955732','#ffdb91','站台空了，末班车也走了，幸好这盏灯和杯子都还是温的。'],
+ ['暮雪','海盐奶咖','FIRST SNOW','#48567a','#a6e9f6','海盐在奶泡里慢慢化开，落得比今年第一场雪还要轻。'],
+ ['潮汐','海盐汽水','HIGH TIDE','#156299','#7ffff2','拉环弹开的瞬间，整片汐见海的浪声都涌到了耳边。'],
+ ['星轨','葡萄汽水','STARDUST','#6a3b94','#ffa4de','细碎的气泡沿着杯壁往上逃，像我们没说完就被风吹散的秘密。'],
+ ['夏夜','青柠汽水','MIDSUMMER','#08746d','#c4ff67','酸涩又明亮的一口气泡，把那年蝉鸣里的晚风又吹了回来。']
 ];
 const no=i=>String(i+1).padStart(2,'0');
 function artwork(i,scale=1){
@@ -33,7 +33,7 @@ function artwork(i,scale=1){
  for(let j=0;j<3;j++){g.beginPath();g.moveTo(0,864);for(let x=0;x<=1536;x+=4)g.lineTo(x,532+j*31+Math.sin(x*Math.PI/128+j+i)*21);g.lineTo(1536,864);g.fillStyle=[accent,paper,ink][j];g.fill()}
  text('N I G H T    M A R T    /    '+no(i),83,25);text(name,229,130,paper,768,'serif');text(en,670,46,accent);text(taste+'   ·   330 mL',751,31);
  for(const y of [20,32,822,834])rect(0,y,1536,4,accent);
- rect(54,215,315,474,paper);text('异 乡 人 便利店',285,31,ink,212);text(taste,352,38,ink,212);text('冷藏风味更佳',414,27,ink,212);text('请回收空罐',467,24,ink,212);
+ rect(54,215,315,474,paper);text('异 乡 人 便利店',285,31,ink,212);text(taste,352,38,ink,212);text('雨夜微凉 · 慢饮',414,27,ink,212);text('捕风人特调',467,24,ink,212);
  for(let k=0;k<54;k++)rect(78+5*k,516,1+k*k%5,92,ink);text('24  0326   00'+no(i),653,26,ink,212);
  text('夜 限 定',377,48,paper,1250);text('氷  04 °C',451,31,accent,1250);
  const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;return map;
@@ -116,7 +116,7 @@ export function showDrink(index=0){
   i=n;take.disabled=i==null;
   slots.forEach((slot,k)=>{slot.setAttribute('aria-pressed',String(k===i));slot.dataset.saved=String(saved.has(k))});
   d.style.setProperty('--tint',drinks[i]?.[4]||'#96ffed');
-  q('#choice').textContent=i==null?'轻点一罐，挑选口味':drinks[i].slice(0,2).join(' · ');
+  q('#choice').textContent=i==null?'轻点一罐，挑走今夜的味道':drinks[i].slice(0,2).join(' · ');
  }
  function browse(n){
   drag=null;drop();hand.hidden=true;rack.hidden=false;choose(null);

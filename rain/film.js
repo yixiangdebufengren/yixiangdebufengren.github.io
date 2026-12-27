@@ -56,7 +56,7 @@ export function film(canvas, render) {
     if (draft) {
       card.className = 'fresh';
       caption.rows = 2; caption.maxLength = 100;
-      caption.placeholder = '给这一刻写句话…';
+      caption.placeholder = '把这一刻的风和光，写成一句留白…';
       caption.setAttribute('aria-label','照片留言，最多 100 字');
       caption.spellcheck = false; caption.autocomplete = 'off';
     } else caption.textContent = photo.note;
@@ -100,7 +100,7 @@ export function film(canvas, render) {
     try { keys = Object.keys(localStorage).filter(k=>k.startsWith(prefix)).sort().reverse(); }
     catch { page('花日和  /  相册','无法打开本地相册，请检查浏览器存储权限。'); return; }
     if (!keys.length) {
-      page('花日和  /  相册','还没有照片。回到花日和，选好角度再按快门吧。');
+      page('花日和  /  相册','相册还空着。回到花日和，趁光线刚好，按一次快门吧。');
       button('返回取景',()=>dialog.close(),true); return;
     }
     function show(i, notice='') {

@@ -51,7 +51,7 @@ export function vestibule(a,b,cafe,direct=false){
   const canvas=document.createElement('canvas');canvas.width=256;canvas.height=384;
   const c=canvas.getContext('2d');c.fillStyle='#e6d7ac';c.fillRect(0,0,256,384);c.fillStyle='#285b6c';c.fillRect(12,96,232,220);c.fillStyle='#dd7550';c.fillRect(138,126,70,70);c.fillStyle='#ede3c7';
   for(let i=0;i<12;i++)c.fillRect(24+i%3*14,212+i*8,168-i%4*16,3);
-  c.fillStyle='#293d46';c.font='bold 49px serif';c.fillText('汐見海岸',27,69);c.font='24px serif';c.fillText('夏季臨時列車',54,356);
+  c.fillStyle='#293d46';c.font='bold 49px serif';c.fillText('汐见海岸',27,69);c.font='22px serif';c.fillText('致异乡的捕风人',48,356);
   const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;
   const poster=new T.Mesh(new T.PlaneGeometry(.69,1.03),new T.MeshBasicMaterial({map,toneMapped:false,fog:false}));
   for(const s of [-1,1])for(const x of [-2.5,.5,2.5]){const m=poster.clone();m.position.set(x,1.62,s*1.067);if(s>0)m.rotation.y=Math.PI;root.add(m)}

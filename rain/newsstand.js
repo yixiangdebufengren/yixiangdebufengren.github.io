@@ -1,3 +1,4 @@
+import {catalog} from './jackets.js?v=p23a';
 // A closed-up wooden stationer's kiosk; the lit display is today's post.
 export function newsstand(T,scene,board,hit,box,wood,dark,iron,cream,amber,red){
  const x=-7.05;
@@ -19,12 +20,24 @@ export function newsstand(T,scene,board,hit,box,wood,dark,iron,cream,amber,red){
  for(let i=-10;i<=10;i++)part(i*.134,2.61,.18,.029,.026,1.78,dark,.115);
  part(0,2.41,1.051,2.84,.092,.095,dark);part(0,2.36,.94,2.28,.034,.052,amber);
  for(let i=-4;i<=4;i++)part(i*.277,2.22,1.028,.264,.31+.022*Math.cos(i*3),.028,i%2?iron:cream,-.06);
- const sign=board(x,2.62,1.112,1.78,.391,'#124749',f=>f('汐 見   ・   駅 売 店',256,56,48,'#fff5d6'));hit(sign,'daily');
- const window=board(x,1.46,.44,1.02,.94,'#fff2d1',(f,c)=>{
+ const sign=board(x,2.62,1.112,1.78,.391,'#124749',f=>f('汐 见  ·  站 台 书 报 亭',256,56,44,'#fff5d6'));hit(sign,'daily');
+ const drawDaily=(f,c,subtitle)=>{
+  c.fillStyle='#fff2d1';c.fillRect(0,0,512,c.canvas.height);
   c.fillStyle='#be4927';c.beginPath();c.arc(365,135,70,0,6.29);c.fill();
   for(let j=0;j<3;j++){c.fillStyle=['#9bb4ab','#498182','#154b53'][j];c.beginPath();c.moveTo(0,263);for(let u=0;u<=512;u+=4)c.lineTo(u,145+j*42+27*Math.sin(u*.013+j));c.lineTo(512,263);c.fill()}
-  f('今 日 一 篇',256,337,73,'#142c32');f('点 此 取 阅',256,418,37,'#7b321f');
- });hit(window,'daily');
+  f('今 日 一 篇',256,332,70,'#142c32');f(subtitle,256,416,35,'#7b321f');
+ };
+ const window=board(x,1.46,.44,1.02,.94,'#fff2d1',(f,c)=>drawDaily(f,c,'点 此 取 阅'));hit(window,'daily');
+ catalog().then(rows=>{
+  if(!rows?.length||!window.material.map?.image)return;
+  const d=new Date(),day=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000);
+  const title=rows[day%rows.length].title;
+  const short=title.length>12?title.slice(0,11)+'…':title;
+  const c=window.material.map.image,ctx=c.getContext('2d');
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  drawDaily((s,a,b,size,color='#ffecd0')=>{ctx.font=`bold ${size}px sans-serif`;ctx.fillStyle=color;ctx.fillText(s,a,b,476)},ctx,`《${short}》`);
+  window.material.map.needsUpdate=true;
+ }).catch(()=>{});
  const body=part(0,1.23,.73,2.33,2.28,.04,cream);body.visible=false;hit(body,'daily');
  for(const u of [-.73,-.4]){
   for(let j=0;j<5;j++)part(u,.923+j*.024,.755,.3,.022,.36,j%2?cream:iron).rotation.y=.045*j;

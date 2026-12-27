@@ -1,7 +1,7 @@
 import * as T from './three.js';
-import {air} from './air.js?v=cloud1';
-import {street} from './cafestreet.js?v=p23a';
-import {cafe} from './kissaten.js?v=p23a';
+import {air} from './air.js?v=ctrl3';
+import {street} from './cafestreet.js?v=ctrl3';
+import {cafe} from './kissaten.js?v=copy1';
 import {terrace} from './terrace.js?v=p23a';
 import {canopy} from './canopy.js?v=p23a';
 export function bloom(cam){

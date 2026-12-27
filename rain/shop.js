@@ -54,17 +54,17 @@ export function shop({T,scene,box,rod,sign,glow,hit}) {
   part(0,2.71,.84,2.43,.16,.24,ink);
   part(0,2.72,.968,.14,.04,.02,mint,1.15);
   pane(0,2.96,.73,2.18,.34,.03,'#6acfe2',.2,.2);
-  label('enter','←   自动门   →',0,2.93,.992,1.03,.186,teal,cream);
+  label('enter','←  推 门 避 雨  →',0,2.93,.992,1.03,.186,teal,cream);
   // Three-sided enamel fascia with continuous luminous edging.
   part(0,3.607,-2.04,8.86,.71,5.92,ink,.09);
   for(const [y,h,c,e] of [[3.205,.055,mint,1.1],[3.305,.09,coral,.85],[3.613,.49,teal,.48],[3.897,.052,cream,1.1]]){
     part(0,y,.963,8.99,h,.074,c,e);
     for(const s of [-1,1])part(s*4.47,y,-2.03,.06,h,5.93,c,e);
   }
-  label('enter','异 乡 人  便利店',0,3.61,1.009,4.25,.55,'#fff3cf','#104947');
+  label('enter','异 乡 人  ·  便 利 店',0,3.61,1.009,4.25,.55,'#fff3cf','#104947');
   sign('24 H',3.25,3.6,1.008,1.15,.368,teal,cream);
-  sign('夜 間 営 業',-3.25,3.6,1.008,1.56,.297,teal,cream);
-  sign('NIGHT   MART    /    24H',4.51,3.607,-1.88,3.95,.42,teal,cream,half);
+  sign('深 夜 不 打 烊',-3.25,3.6,1.008,1.56,.297,teal,cream);
+  sign('YIXIANGREN   /   24H   NIGHT MART',4.51,3.607,-1.88,3.95,.42,teal,cream,half);
   for(const x of [-3.8,-1.92,0,1.92,3.8])glow(x,3.19,1.03,1.7,'#81ffec',.17);
   // Tar roof, flashing and twin top-discharge condensers.
   part(0,3.97,-2,9,.08,6,'#2d414e');
@@ -147,7 +147,7 @@ export function shop({T,scene,box,rod,sign,glow,hit}) {
       pane(x,1.425,-3.825,1.4,1.99,.013,'#7ad9ff',.26,.089);
       for(const y of [.33,2.54])part(x,y,-4,1.55,.24,.46,steel);
       for(let i=0;i<5;i++)part(x,.261+i*.035,-3.765,1.29,.014,.02,ink);
-      label('drink:'+first,(s<0?['冰 茶   TEA','果 汁   JUICE']:['珈 琲   COFFEE','汽 水   SODA'])[j],x,2.54,-3.754,1.49,.225,'#d7fff5',ink);
+      label('drink:'+first,(s<0?['冰茶 · 雾岭 / 初晴 / 桂月','果汁 · 夕照 / 岛屿 / 绯云']:['珈琲 · 夜航 / 暖站 / 暮雪','汽水 · 潮汐 / 星轨 / 夏夜'])[j],x,2.54,-3.754,1.49,.225,'#d7fff5',ink);
     }
     const x=s*2.106;
     part(x,.305,-2.41,1.89,.21,.84,steel);
@@ -155,7 +155,7 @@ export function shop({T,scene,box,rod,sign,glow,hit}) {
     for(let i=0;i<4;i++)stock(x,-2.366,.46+i*.313,12,3*i+(s+1)*3,2+i%2);
     for(const dx of [-.927,.927])part(x+dx,.971,-2.397,.044,1.246,.512,cream,.22);
     part(x,1.63,-2.39,1.91,.085,.55,oak,.32);
-    label(s<0?'tags':'archives',s<0?'分 类   /   TAGS':'归 档   /   ARCHIVE',x,1.618,-2.097,1.62,.197,s<0?teal:'#af472b',cream);
+    label(s<0?'tags':'archives',s<0?'标 签 索 引  ·  TAGS':'时 光 归 档  ·  ARCHIVE',x,1.618,-2.097,1.62,.197,s<0?teal:'#af472b',cream);
     for(let k=0;k<6;k++){
       const u=x+(k-2.5)*.168;
       if(s<0)goods(u,1.68,-2.375,k+3,2);
@@ -165,7 +165,7 @@ export function shop({T,scene,box,rod,sign,glow,hit}) {
   // Back-wall reading nook: clip rail, print cards and an illuminated header.
   part(0,1.565,-4.78,2.28,2.49,.12,oak,.23);
   part(0,1.56,-4.703,2.15,2.35,.04,'#203e47',.25);
-  label('posts','新 书 上 架',0,2.45,-4.657,1.99,.366,cream,teal);
+  label('posts','捕 风 人 书 架  ·  近 期 刊 录',0,2.45,-4.657,1.99,.366,cream,teal);
   for(let j=0;j<2;j++){
     const y=1.858-.758*j;
     for(let i=0;i<3;i++){
@@ -180,7 +180,7 @@ export function shop({T,scene,box,rod,sign,glow,hit}) {
     }
   }
   hit(box(0,1.56,-4.575,2.17,2.285,.01,cream,0,0),'posts');
-  label('posts','全 部 书 架    →',0,.575,-4.58,1.62,.22,teal,cream);
+  label('posts','翻 阅 全 部 文 章   →',0,.575,-4.58,1.62,.22,teal,cream);
   // Tile flecks and hand-cut oak inlay.
   for(let j=0;j<380;j++)part((j*71%401)*.0215-4.3,.2006,.88-(j*j%397)*.014,.012+(j%7)*.003,.001,.009,j%2?'#ada697':'#f6eedb',.14,false,j*.73);
   for(let j=0;j<28;j++)part(-2.73,1.2625,-.62+j*.029,2.74,.001,.003+j%4*.001,j%3?'#e4cdab':'#f3dfbb',.2);
@@ -190,13 +190,13 @@ export function shop({T,scene,box,rod,sign,glow,hit}) {
   part(-2.73,1.215,-.234,2.8,.094,.847,cream,.3);
   part(-2.12,1.29,-.29,.58,.062,.4,steel);part(-2.12,1.416,-.29,.139,.22,.121,ink);
   part(-2.12,1.598,-.29,.672,.385,.086,ink);
-  label('about','店 主  /  ABOUT',-2.12,1.6,-.24,.614,.296,teal,cream);
+  label('about','异 乡 的 捕 风 人  ·  关 于',-2.12,1.6,-.24,.614,.296,teal,cream);
   part(-1.615,1.374,-.27,.253,.222,.277,steel);
   part(-1.615,1.499,-.27,.184,.089,.011,cream,.4);
   part(-3.58,1.633,-.26,.632,.74,.493,ink);
   part(-3.58,1.82,.024,.62,.32,.135,silver);
   for(const x of [-3.72,-3.44]){can(x,1.62,.066,.069,.105,steel);can(x,1.382,.05,.123,.19,cream);can(x,1.48,.05,.13,.027,oak)}
-  sign('珈 琲',-3.58,1.834,.1,.47,.157,ink,cream);
+  sign('深 夜 热 可 可',-3.58,1.834,.1,.47,.157,ink,cream);
   // Window-side record rack and listening station.
   part(2.755,.551,-.221,2.83,.695,.672,teal,.27);
   part(2.755,.94,-.221,2.93,.085,.749,cream,.32);
@@ -207,7 +207,7 @@ export function shop({T,scene,box,rod,sign,glow,hit}) {
   }
   part(3.613,1.19,-.18,.798,.42,.36,oak,.28);
   for(const x of [3.38,3.84])for(let j=0;j<9;j++)part(x,1.067+j*.031,.009,.216,.018,.015,ink);
-  label('music','♫   深 夜 电 台',2.71,.705,.127,1.53,.296,ink,mint);
+  label('music','♫   深 夜 电 台  ·  听 歌',2.71,.705,.127,1.53,.296,ink,mint);
   const led=box(3.61,1.26,.014,.16,.046,.02,mint,.85);
   const unit=new T.BoxGeometry(), cylinder=new T.CylinderGeometry(.5,.5,1,10), tmp=new T.Object3D();
   for(const [profile,items] of bins){

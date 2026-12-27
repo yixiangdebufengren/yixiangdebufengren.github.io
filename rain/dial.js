@@ -63,7 +63,7 @@ export function dial(root,mode,hour,change){
   return `<button type="button" data-mode="${id}" style="left:${50+35*Math.sin(a)}%;top:${50-35*Math.cos(a)}%">${icon(path)}${label}</button>`
  }).join('')}<div class="dial-core"><b>天气</b><span></span></div></div>
  <div class="dial-time">
- <div class="dial-head">汐见站 · 气象仪<span>観測</span></div>
+ <div class="dial-head">异乡小镇 · 气象仪<span>観測</span></div>
  <b class="dial-clock"></b>
  <div class="dial-track">${orbit}<input type="range" aria-label="模拟时间" min="0" max="24" step="0.01"></div>
  <div class="dial-marks">${presets.map(([h,s])=>`<button type="button" data-hour="${h}">${s}<small>${String(h).padStart(2,'0')}:00</small></button>`).join('')}</div></div></section>`;

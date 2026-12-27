@@ -102,3 +102,5 @@ body.walking #directRoute{visibility:hidden}#walkHint{position:fixed;bottom:30%;
 #eggNote h3{color:#6b2920;border-bottom:2px solid;padding-bottom:12px;font:700 22px/1.5 serif;margin:0 0 18px}
 #eggNote p{color:#281b14;line-height:34px;white-space:pre-wrap;background:repeating-linear-gradient(transparent 0 33px,#bca98966 33px 34px)}
 #eggNote form{text-align:right}#eggNote button{color:#fff9ec;background:#722e22;padding:11px 18px;border-radius:3px}
+#reticle{position:fixed;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;border:1.5px solid #fff3d6cc;box-shadow:0 0 8px #081526cc,inset 0 0 2px #fff;pointer-events:none;z-index:15;opacity:0;transform:scale(.6);transition:opacity .22s ease,transform .22s ease}
+body.roaming.lookLocked #reticle{opacity:.85;transform:scale(1)}

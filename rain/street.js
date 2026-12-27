@@ -226,7 +226,7 @@ export function street({T,scene,box,rod,sign,glow,hit}) {
       rect(x,y-.058,1.652,.078,.033,.04,ink);
     }
   }
-  hit(sign('夜 の ソーダ',X,.94,1.593,.94,.245,'#174165','#b4faff'),'drink:9');
+  hit(sign('潮 汐 · 海 盐 汽 水',X,.94,1.593,.94,.245,'#174165','#b4faff'),'drink:9');
   rect(X,.51,1.588,.72,.226,.06,ink); rect(X,.59,1.624,.66,.038,.03,steel);
   glow(X,1.69,1.79,2.1,'#64e6ff',.27);
   // Postbox on a cast iron foot.

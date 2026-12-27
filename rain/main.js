@@ -6,23 +6,23 @@ import {terracePair} from './terracePair.js?v=p23a';
 import {inSight} from './sight.js?v=p23a';
 import {jackets} from './jackets.js?v=p23a';
 import {returnway,saveScene,recover} from './returnway.js?v=p23a';
-import {vestibule} from './vestibule.js?v=flow1';
+import {vestibule} from './vestibule.js?v=copy1';
 import {protect} from './clearance.js?v=p23a';
 import {stride} from './stride.js?v=p23a';
-import {bloom,arcade} from './bloom.js?v=cloud1';
+import {bloom,arcade} from './bloom.js?v=copy1';
 import {surface} from './surface.js?v=p23a';
-import {film} from './film.js?v=p23a';
+import {film} from './film.js?v=copy1';
 let hill=new URLSearchParams(location.search).get('place')?.match(/^(hill|cafe)$/)!=null;
 import {envelope} from './envelopes.js?v=p23a';
 import {keepsakes} from './keepsakes.js?v=p23a';
 import {chooseEgg} from './lovers.js?v=p23a';
 import {walkers} from './stroll.js?v=gait1';
-import {station} from './station.js?v=flow1';
-import {showDrink} from './drinks.js?v=p23a';
+import {station} from './station.js?v=copy1';
+import {showDrink} from './drinks.js?v=copy1';
 import {passage} from "./passage.js?v=flow1";
 let sea=new URLSearchParams(location.search).get('place')==='sea';
-import {air} from './air.js?v=cloud1';
-import {dial} from './dial.js?v=p23a';
+import {air} from './air.js?v=ctrl3';
+import {dial} from './dial.js?v=copy1';
 let mode=hill?'clear':'snow',hour=hill?15:20;
 try{const a=JSON.parse(localStorage.getItem('yxr.weather2'));if(!new URLSearchParams(location.search).has('sunny')&&a&&['snow','rain','clear','fog','storm','blizzard'].includes(a.mode)&&Number.isFinite(a.hour)){mode=a.mode;hour=a.hour}}catch{}
 document.querySelector('#cold').onclick=()=>showDrink(0);
@@ -31,8 +31,8 @@ function canvasLabel(){document.querySelector('#world').setAttribute('aria-label
 import * as T from './three.js';
 import {OrbitControls} from './OrbitControls.js?v=p23a';
 import {Reflector} from './Reflector.js?v=p23a';
-import {shop} from './shop.js?v=p23a';
-import {street} from './street.js?v=even1';
+import {shop} from './shop.js?v=copy1';
+import {street} from './street.js?v=copy1';
 import {ui} from './ui.js?v=shelf1';
 const canvas=document.querySelector('#world'), V=(...a)=>new T.Vector3(...a);
 function classic(){try{localStorage.removeItem('yxr.rain')}catch{}location.assign('../?classic=1')}
@@ -160,14 +160,21 @@ function init(){
  function weather(dt,t){time.value=wet?t:0;if(!wet)return;
   rings.forEach((m,i)=>{const phase=(t*1.6+i*.237)%1;if(m.p==null||phase<m.p)m.position.set(random()*.96,.025,3.1+Math.random()*4.6);m.p=phase;ring.position.copy(m.position);ring.scale.setScalar(.02+phase*.19);ring.updateMatrix();ripples.setMatrixAt(i,ring.matrix);fade.setX(i,1-phase)});fade.needsUpdate=ripples.instanceMatrix.needsUpdate=true
  }
- let inside=false,travel=null,opening=0,yaw=0,pitch=0,first=true;
- let roaming=false;
+ let inside=false,travel=null,opening=0,yaw=0,pitch=0,targetYaw=0,targetPitch=0,first=true;
+ let roaming=false,hoverFallback=false,lastHover=null;
  const modeButton=document.querySelector('#roam');
  const place=()=>sea?'sea':(hill?'cafe':'shop')+(inside?'In':'');
  const stridePad=stride(cam,place,()=>!!(travel||journey||pendingRoute||document.querySelector('dialog[open]')));
- function onFoot(){control.enabled=false;yaw=stridePad.home();pitch=inside&&hill?-.13:-.06;cam.fov=78;aim()}
- function switchView(flag){roaming=flag;modeButton.textContent=flag?'俯瞰':'散步';modeButton.setAttribute('aria-pressed',String(flag));stridePad.show(flag);document.body.classList.toggle('roaming',flag);reset()}
- modeButton.onclick=()=>{if(!travel&&!journey)switchView(!roaming)};
+ const reticle=document.createElement('i');reticle.id='reticle';reticle.setAttribute('aria-hidden','true');document.body.append(reticle);
+ const isLocked=()=>document.pointerLockElement===canvas;
+ function lockLook(){if(!roaming||matchMedia('(pointer:coarse)').matches)return;if(!canvas.requestPointerLock){hoverFallback=true;return}try{const r=canvas.requestPointerLock();if(r?.catch)r.catch(()=>{hoverFallback=true})}catch{hoverFallback=true}}
+ function unlockLook(){hoverFallback=false;lastHover=null;if(document.pointerLockElement)try{document.exitPointerLock?.()}catch{}}
+ document.addEventListener('pointerlockchange',()=>{const on=isLocked();if(on)hoverFallback=false;document.body.classList.toggle('lookLocked',on)});
+ document.addEventListener('pointerlockerror',()=>{if(roaming)hoverFallback=true});
+ function snapAim(){targetYaw=yaw;targetPitch=pitch;aim()}
+ function onFoot(){control.enabled=false;yaw=stridePad.home();pitch=inside&&hill?-.13:-.06;cam.fov=78;snapAim()}
+ function switchView(flag,fromMouse=false){roaming=flag;modeButton.textContent=flag?'俯瞰':'散步';modeButton.setAttribute('aria-pressed',String(flag));stridePad.show(flag);document.body.classList.toggle('roaming',flag);if(!flag)unlockLook();reset();if(flag&&fromMouse){lockLook();hint('移动鼠标转向 · WASD 行走 · ESC 释放鼠标')}}
+ modeButton.onclick=e=>{if(!travel&&!journey)switchView(!roaming,e.pointerType!=='touch'&&!matchMedia('(pointer:coarse)').matches)};
  let streetPos;const door=document.getElementById('door');
  const bindBooks=()=>jackets([...interactive,...pierHits]).catch(()=>document.addEventListener('online',bindBooks,{once:true}));bindBooks();
  const eye=V(0,1.74,-.75),gate=V(0,1.85,3.5),look=V(0,1.64,-4.5);
@@ -192,8 +199,8 @@ function init(){
  const room=V(.65,1.59,-.85),threshold=V(.65,1.6,1.05),streetGate=V(.65,1.8,3.75);
  const counterLook=V(-.53,1.36,-2.13),shopLook=V(-.25,1.55,.25);
  const snap=document.querySelector('#snap'),tips=document.querySelector('#roomTips');snap.onclick=()=>filmRoll.shoot();
- function sit(){cam.position.copy(room);cam.lookAt(counterLook);cam.rotation.order='YXZ';cam.rotation.setFromQuaternion(cam.quaternion,'YXZ');pitch=cam.rotation.x;yaw=cam.rotation.y;cam.fov=78;aim()}
- reset=()=>{if(travel||journey)return;if(roaming)onFoot();else if(!inside)outside();else if(hill)sit();else{cam.position.copy(eye);yaw=pitch=0;cam.fov=78;aim()}};
+ function sit(){cam.position.copy(room);cam.lookAt(counterLook);cam.rotation.order='YXZ';cam.rotation.setFromQuaternion(cam.quaternion,'YXZ');pitch=cam.rotation.x;yaw=cam.rotation.y;cam.fov=78;snapAim()}
+ reset=()=>{if(travel||journey)return;if(roaming)onFoot();else if(!inside)outside();else if(hill)sit();else{cam.position.copy(eye);yaw=pitch=0;cam.fov=78;snapAim()}};
  function cafeRoom(now){
   const j=travel,u=reduced?1:Math.min(1,Math.max(0,(now-j.start)/2250)),v=inside?1-u:u;
   const a=smooth(v/.42),b=smooth((v-.42)/.27),c=smooth((v-.69)/.31);
@@ -225,26 +232,82 @@ function init(){
   const j=travel,u=reduced?1:Math.min(1,Math.max(0,(now-j.start)/1150)),v=smooth((u-.22)/.59);
   opening=smooth(u/.32)*(1-smooth((u-.78)/.22));cam.position.lerpVectors(j.from,j.to,v);
   cam.quaternion.copy(j.rot).slerp(new T.Quaternion().setFromAxisAngle(V(0,1,0),inside?Math.PI:0),smooth(u/.68));
-  if(u===1){inside=!inside;travel=null;opening=0;door.disabled=false;yaw=inside?0:Math.PI;pitch=0;aim();view.inside(inside);labels();stridePad.stop();if(inside!==!!history.state?.inside)toggle(true)}return
+  if(u===1){inside=!inside;travel=null;opening=0;door.disabled=false;yaw=inside?0:Math.PI;pitch=0;snapAim();view.inside(inside);labels();stridePad.stop();if(inside!==!!history.state?.inside)toggle(true)}return
  }if(hill)return cafeRoom(now);const {start,from,at,fov}=travel,u=Math.min(1,(now-start)/1450),split=inside?.55:.45,a=smooth(Math.min(1,u/split)),b=smooth(Math.max(0,(u-split)/(1-split)));cam.position.lerpVectors(from,gate,a).lerp(inside?streetPos:eye,b);cam.lookAt(at.clone().lerp(look,a).lerp(inside?target:look,b));cam.fov=T.MathUtils.lerp(fov,inside?36:78,smooth(u));cam.updateProjectionMatrix();opening=inside?1-b:a;if(u===1){inside=!inside;travel=null;door.disabled=false;if(inside)reset();else outside(streetPos);view.inside(inside);if(inside!==!!history.state?.inside)toggle(true)}}
  const mail=[envelope(town,false),envelope(coast,true)];
  const ray=new T.Raycaster(),fingers=new Map();let tap=null,dist=0;
- function pick(e){ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam);if(hill){const spots=summer.hits.filter(o=>!!o.userData.indoor===inside);let near=inside?26:15,key;for(const h of spots){const p=h.getWorldPosition(V()).project(cam),d=Math.hypot((1+p.x)*innerWidth/2-e.clientX,(1-p.y)*innerHeight/2-e.clientY);if(Math.abs(p.z)<1&&d<near){near=d;key=h.userData.action}}return key||ray.intersectObjects(spots,false)[0]?.object.userData.action}if(sea||inside){
+ function pick(e){const cx=isLocked()?innerWidth/2:e.clientX,cy=isLocked()?innerHeight/2:e.clientY;ray.setFromCamera({x:cx/innerWidth*2-1,y:1-cy/innerHeight*2},cam);if(hill){const spots=summer.hits.filter(o=>!!o.userData.indoor===inside);let near=inside?26:15,key;for(const h of spots){const p=h.getWorldPosition(V()).project(cam),d=Math.hypot((1+p.x)*innerWidth/2-cx,(1-p.y)*innerHeight/2-cy);if(Math.abs(p.z)<1&&d<near){near=d;key=h.userData.action}}return key||ray.intersectObjects(spots,false)[0]?.object.userData.action}if(sea||inside){
    const letter=mail[+sea],pt=letter.position.clone().project(cam);
    const firstHit=ray.intersectObjects(sea?pierHits:interactive,false)[0];
    const envelopeHit=ray.intersectObject(letter,false)[0];
-   if(Math.abs(pt.z)<1&&((envelopeHit&&(!firstHit||envelopeHit.distance<firstHit.distance))||(!firstHit&&Math.hypot((pt.x+1)*innerWidth/2-e.clientX,(1-pt.y)*innerHeight/2-e.clientY)<18)))return sea?'reply':'letter';
+   if(Math.abs(pt.z)<1&&((envelopeHit&&(!firstHit||envelopeHit.distance<firstHit.distance))||(!firstHit&&Math.hypot((pt.x+1)*innerWidth/2-cx,(1-pt.y)*innerHeight/2-cy)<18)))return sea?'reply':'letter';
   }return ray.intersectObjects(sea?pierHits:interactive,false).find(h=>sea?true:inside?h.point.z<.8||h.object.userData.action==='enter':h.point.z>.75)?.object.userData.action}
  const slip=document.createElement('output');slip.id='bookSlip';slip.hidden=true;document.body.append(slip);
  function previewBook(e){
   const key=pick(e),title=key?.startsWith('book:')&&(sea?pierHits:interactive).find(o=>o.userData.action===key)?.userData.title;
   slip.hidden=!title;if(title)slip.textContent=title;
  }
+ function interact(k){if(!k)return false;unlockLook();if(k==='daily')view.open('daily');else if(k==='ticket')memoryPhoto();else if(k==='letter'||k==='reply')readNote(k);else if(k==='enter')toggle();else if(k?.startsWith("drink:"))showDrink(+k.slice(6));else view.open(k);return true}
+ document.addEventListener('mousemove',e=>{
+  if(!isLocked()||travel||journey||(!inside&&!roaming))return;
+  targetYaw-=e.movementX*.0024;
+  targetPitch=T.MathUtils.clamp(targetPitch-e.movementY*.002,-1.12,1.12);
+  if(!hill&&(sea||inside))previewBook(e);
+ });
  canvas.addEventListener('lostpointercapture',()=>slip.hidden=true);
- canvas.addEventListener('pointerleave',()=>slip.hidden=true);
- canvas.addEventListener('pointerdown',e=>{if(!journey&&!travel&&!hill&&(sea||inside))previewBook(e);canvas.setPointerCapture(e.pointerId);fingers.set(e.pointerId,e);tap=fingers.size===1?e:null;dist=0});
- canvas.addEventListener('pointermove',e=>{const last=fingers.get(e.pointerId);if(!last){if(!hill&&!travel&&!journey&&(sea||inside))previewBook(e);canvas.style.cursor=pick(e)?'pointer':'grab';return}fingers.set(e.pointerId,e);if(tap&&Math.hypot(e.clientX-tap.clientX,e.clientY-tap.clientY)>7){tap=null;slip.hidden=true;}if((!inside&&!roaming)||travel||journey)return;if(fingers.size===1){yaw-=(e.clientX-last.clientX)*.005;pitch=T.MathUtils.clamp(pitch-(e.clientY-last.clientY)*.004,-1,1)}else{const [a,b]=fingers.values(),d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);if(dist)cam.fov=T.MathUtils.clamp(cam.fov*dist/d,55,105);dist=d}aim()});
- canvas.addEventListener('pointerup',e=>{fingers.delete(e.pointerId);if(tap&&!travel&&!journey&&Math.hypot(e.clientX-tap.clientX,e.clientY-tap.clientY)<9){const k=pick(e);if(k==='daily')view.open('daily');else if(k==='ticket')memoryPhoto();else if(k==='letter'||k==='reply')readNote(k);else if(k==='enter')toggle();else if(k?.startsWith("drink:"))showDrink(+k.slice(6));else if(k)view.open(k)}tap=null});canvas.addEventListener('pointercancel',()=>{tap=null;fingers.clear()});
+ canvas.addEventListener('pointerleave',()=>{slip.hidden=true;lastHover=null});
+ canvas.addEventListener('pointerdown',e=>{
+  if(isLocked()){
+   if(e.button===2){unlockLook();return}
+   if(e.button===0&&!travel&&!journey)interact(pick(e));
+   return;
+  }
+  if(!journey&&!travel&&!hill&&(sea||inside))previewBook(e);
+  canvas.setPointerCapture(e.pointerId);
+  fingers.set(e.pointerId,{x:e.clientX,y:e.clientY,type:e.pointerType});
+  tap=fingers.size===1?{x:e.clientX,y:e.clientY,type:e.pointerType,button:e.button}:null;dist=0;
+ });
+ canvas.addEventListener('pointermove',e=>{
+  if(isLocked())return;
+  const last=fingers.get(e.pointerId);
+  if(!last){
+   if(!hill&&!travel&&!journey&&(sea||inside))previewBook(e);
+   canvas.style.cursor=pick(e)?'pointer':'grab';
+   if(hoverFallback&&roaming&&!travel&&!journey&&e.pointerType==='mouse'&&!document.querySelector('dialog[open]')){
+    if(lastHover){
+     targetYaw-=(e.clientX-lastHover.x)*.0032;
+     targetPitch=T.MathUtils.clamp(targetPitch-(e.clientY-lastHover.y)*.0025,-1.12,1.12);
+    }
+    lastHover={x:e.clientX,y:e.clientY};
+   }
+   return;
+  }
+  const dx=e.clientX-last.x,dy=e.clientY-last.y;
+  fingers.set(e.pointerId,{x:e.clientX,y:e.clientY,type:e.pointerType});
+  if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>7){tap=null;slip.hidden=true;}
+  if((!inside&&!roaming)||travel||journey)return;
+  if(fingers.size===1){
+   // Standard 3D game camera look: swipe right -> look right, swipe up -> look up.
+   const sx=e.pointerType==='touch'?.0052:.0045,sy=e.pointerType==='touch'?.0044:.0038;
+   targetYaw-=dx*sx;
+   targetPitch=T.MathUtils.clamp(targetPitch-dy*sy,-1.12,1.12);
+  }else{
+   const [a,b]=fingers.values(),d=Math.hypot(a.x-b.x,a.y-b.y);
+   if(dist)cam.fov=T.MathUtils.clamp(cam.fov*dist/d,55,105);
+   dist=d;aim();
+  }
+ });
+ canvas.addEventListener('pointerup',e=>{
+  fingers.delete(e.pointerId);
+  if(isLocked()){tap=null;return}
+  if(tap&&!travel&&!journey&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<9){
+   const k=pick(e);
+   if(!interact(k)&&roaming&&tap.type==='mouse'&&tap.button===0)lockLook();
+  }
+  tap=null;
+ });
+ canvas.addEventListener('pointercancel',()=>{tap=null;fingers.clear()});
+ canvas.addEventListener('contextmenu',e=>{if(roaming)e.preventDefault()});
  canvas.addEventListener('wheel',e=>{if((inside||roaming)&&!travel){e.preventDefault();cam.fov=T.MathUtils.clamp(cam.fov+e.deltaY*.03,55,105);aim()}},{passive:false});
  addEventListener('resize',()=>{size();if(!roaming&&!journey&&!inside&&!travel&&!document.querySelector("#reader").open)cam.updateProjectionMatrix()});canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();view.fail()});canvas.addEventListener('webglcontextrestored',()=>location.reload());
  const passer=walkers(town);
@@ -260,7 +323,7 @@ function init(){
   if(note.open)return;
   pressed=false;request?.abort();
   const id=++noteId,h=note.querySelector('h3'),body=note.querySelector('p');
-  h.textContent=key==='letter'?'未寄出的信':'藏在车票里的回信';body.textContent='正在拆信…';note.showModal();note.scrollTop=0;
+  h.textContent=key==='letter'?'写给总在雨夜推门进来的人':'留在汐见站长椅上的回信';body.textContent='正在拆开信封…';note.showModal();note.scrollTop=0;
   const ctl=request=new AbortController(),timer=setTimeout(()=>ctl.abort(),10000);
   try{
    const res=await fetch(key==='letter'?'./letter.txt':'./reply.txt',{cache:'no-cache',redirect:'error',signal:ctl.signal});
@@ -269,7 +332,7 @@ function init(){
    if(id!==noteId||!note.open)return;
    if(lines.length>1)h.textContent=lines.shift().trim()||h.textContent;
    body.textContent=lines.join('\n').replace(/^\n+/,'')||'信纸上还没有字。';
-  }catch{if(id===noteId&&note.open)body.textContent='信件暂时没有送到，请稍后再拆一次。'}finally{clearTimeout(timer)}
+  }catch{if(id===noteId&&note.open)body.textContent='信纸被风吹远了一点，请稍后再拆一次。'}finally{clearTimeout(timer)}
  }
 
  const spots={pause:[0,1,5.65],boat:[-3.9,.84,.35],pages:[-2.13,1.03,1.68],wing:[1.5,1.16,1.68],gust:[0,1,2],flies:[2,1,2],pass:[0,1,5.65],heart:[1.945,1.83,.741],steps:[.26,.03,5.35],wait:[-3.9,.84,.35],cups:[-1.1,.62,.23],scarf:[-1.15,.41,.28],lastTrain:[2.48,1.264,-1.366],fireworks:[-1,4,-17]};
@@ -292,9 +355,9 @@ function init(){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  let journey=null;
  const directSign=el('directRoute'),next=el('hillRoute'),album=el('myFilm');album.onclick=()=>filmRoll.album();
- function memoryPhoto(){if(note.open)return;pressed=false;request?.abort();noteId++;note.scrollTop=0;note.querySelector('h3').textContent='花日和 · 两人份';note.querySelector('p').textContent='车票背面，有一行被咖啡洇开的字。\n\n「上次在汐见站，你说错过一班车就能多坐一会儿。今天我提前了一班。\n\n窗边的位置，给你留着。」';note.showModal()}
+ function memoryPhoto(){if(note.open)return;pressed=false;request?.abort();noteId++;note.scrollTop=0;note.querySelector('h3').textContent='花日和 · 留给风的座位';note.querySelector('p').textContent='信封里的车票背面，有一行被深烘咖啡洇开的小字，墨迹已经很淡了。\n\n「上次在汐见站，我们错过了那班末班车，以为错过就是告别。\n今天我比约定早到了一班，把窗边晒得到太阳的位置占了下来。\n\n桌上的茶凉了又续过一次，风把书页吹翻了好几章，绣球花也开过了一季。\n捕风的人总说风抓不住——可如果此刻你正好路过这条海边小路，\n推开门，我还坐在这里。」';note.showModal()}
  function crossHill(){hill=!hill;sea=!hill;scene=hill?summer.scene:coast;scene.add(stars);sky(mode,hour);labels();delay=9;history.replaceState(history.state,'',hill?'?place=cafe':'?place=sea')}
- function labels(){directSign.hidden=sea||inside;directSign.textContent=hill?'← 便利店':'← 花日和';snap.hidden=!hill;tips.hidden=!hill||!inside;next.hidden=inside||(!sea&&!hill);next.textContent=hill?'← 汐见站':'花日和 →';album.hidden=!hill;const title=hill?'花日和 · 昭和喫茶':sea?'汐见海边站':'雨夜便利店';document.title=title+' · 异乡人';document.querySelector('.identity small').textContent=title;canvas.setAttribute('aria-label',title);if(hill)next.textContent='汐见站 →';walk.textContent=sea?'← 便利店':'汐见站 →';door.querySelector('span').textContent=hill?(inside?'回到露台':'走进喫茶店'):sea?'查看时刻表':inside?'回到街角':'走进店里'}labels();
+ function labels(){directSign.hidden=sea||inside;directSign.textContent=hill?'← 便利店':'← 花日和';snap.hidden=!hill;tips.hidden=!hill||!inside;next.hidden=inside||(!sea&&!hill);next.textContent=hill?'← 汐见站':'花日和 →';album.hidden=!hill;const title=hill?'花日和 · 拾光喫茶':sea?'汐见海边站':'雨夜便利店';document.title=title+' · 异乡人';document.querySelector('.identity small').textContent=title;canvas.setAttribute('aria-label',title);if(hill)next.textContent='汐见站 →';walk.textContent=sea?'← 便利店':'汐见站 →';door.querySelector('span').textContent=hill?(inside?'回到露台':'推门进店'):sea?'查看归档时刻':inside?'回到街角':'推门避雨'}labels();
  function swap(next){endEgg();delay=7+Math.random()*6;sea=next;scene=sea?coast:town;scene.add(stars);sky(mode,hour);labels();history.replaceState(history.state,'',sea?'?place=sea':'./')}
  const smooth=x=>{x=T.MathUtils.clamp(x,0,1);return x*x*(3-2*x)};
  const hot=new WeakSet(),preparing=new Map();hot.add(scene);
@@ -393,11 +456,11 @@ function init(){
    // Consume residual orbit inertia before outside() sets the exact pose.
    if(control.enableDamping){control.enableDamping=false;control.update();control.enableDamping=true}
    outside();labels();
-   if(j.foot){switchView(true);cam.position.copy(p);cam.fov=j.fov;yaw=-direction*Math.PI/2;pitch=0;aim()}
+   if(j.foot){switchView(true);cam.position.copy(p);cam.fov=j.fov;yaw=-direction*Math.PI/2;pitch=0;snapAim()}
    cam.updateMatrixWorld();ahead();
   }
  }
- function leaveFoot(){if(!roaming)return;roaming=false;stridePad.show(false);document.body.classList.remove('roaming');modeButton.textContent='散步';modeButton.setAttribute('aria-pressed','false')}
+ function leaveFoot(){if(!roaming)return;unlockLook();roaming=false;stridePad.show(false);document.body.classList.remove('roaming');modeButton.textContent='散步';modeButton.setAttribute('aria-pressed','false')}
  const anchor=V();
  function pin(button,x,y,z){
   const p=anchor.set(x,y,z).project(cam),u=Math.round((1+p.x)*innerWidth/2),v=Math.round((1-p.y)*innerHeight/2);
@@ -434,10 +497,10 @@ function init(){
  const resumed=recover(basePlace());
  if(resumed){
   inside=!!resumed.inside&&!sea;streetPos=hill?cafeEye():home();if(resumed.roaming)switchView(true);else if(inside)control.enabled=false;
-  cam.position.fromArray(resumed.p);cam.quaternion.fromArray(resumed.q);cam.rotation.order='YXZ';cam.rotation.setFromQuaternion(cam.quaternion,'YXZ');pitch=cam.rotation.x;yaw=cam.rotation.y;cam.fov=resumed.fov;cam.updateProjectionMatrix();view.inside(inside);labels()
+  cam.position.fromArray(resumed.p);cam.quaternion.fromArray(resumed.q);cam.rotation.order='YXZ';cam.rotation.setFromQuaternion(cam.quaternion,'YXZ');pitch=cam.rotation.x;yaw=cam.rotation.y;targetYaw=yaw;targetPitch=pitch;cam.fov=resumed.fov;cam.updateProjectionMatrix();view.inside(inside);labels()
  }
  const ambience=soundscape(),idle=quiet(),state={cam};
- let eggStep=0,last=performance.now();function frame(now){eggStep=Math.min(.25,Math.max(0,(now-last)/1000));if(!first&&!journey&&!travel&&(note.open||document.querySelector('#reader[open]')&&innerWidth<=560)){last=now;requestAnimationFrame(frame);return}const dt=Math.min(.07,(now-last)/1000),t=now/1000;last=now;if(travel)move(now);else if(roaming)footStep(dt);else if(!inside&&!journey)orbit();cam.updateMatrixWorld();route(dt);
+ let eggStep=0,last=performance.now();function frame(now){eggStep=Math.min(.25,Math.max(0,(now-last)/1000));if(isLocked()&&document.querySelector('dialog[open]'))unlockLook();if(!first&&!journey&&!travel&&(note.open||document.querySelector('#reader[open]')&&innerWidth<=560)){last=now;requestAnimationFrame(frame);return}const dt=Math.min(.07,(now-last)/1000),t=now/1000;last=now;if(travel)move(now);else if(roaming)footStep(dt);else if(!inside&&!journey)orbit();if((inside||roaming)&&!travel&&!journey){const k=1-Math.exp(-dt*22);if(Math.abs(targetYaw-yaw)>1e-5||Math.abs(targetPitch-pitch)>1e-5){yaw+=(targetYaw-yaw)*k;pitch+=(targetPitch-pitch)*k;aim()}}cam.updateMatrixWorld();route(dt);
  encounter(dt);Object.assign(state,{t,place:basePlace(),mode,hour,inside,roaming,journey,travel,near:railTime(t).near});ambience(state);idle(state);
  if(hill)summer.pages(t,mode,hour,egg,age);const covered=journey&&Math.abs(cam.position.x-(journey.direct?-11:hill?11:sea?(journey.cafe?8:-16):17))<2.26;ground(dt,t);if(hill)summer.tick(dt,t,mode,hour,snow,water,egg,age,opening,covered);else (sea?airSea:airShop)(dt,t,covered?"clear":mode,hour,inside);if(sea)port.tick(dt,t,mode,hour,egg,age);cam.userData.shopOrbit=!sea&&!hill&&!inside&&!roaming&&!journey&&!travel;distanceLight();if(!hill&&!sea){weather(dt,t);doors(opening,t);lamps(t,mode,hour);passer(!journey&&!inside&&(egg==='pause'||egg==='pass')?age:-1,mode,hour,egg)}renderer.render(scene,cam);if(first){first=false;view.ready();ahead();if(!resumed&&history.state?.inside&&!inside)toggle(true);view.restore();try{localStorage.setItem('yxr.rain','1')}catch{}}requestAnimationFrame(frame)}frame(last)
 }

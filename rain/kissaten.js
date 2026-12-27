@@ -1,4 +1,5 @@
 import * as T from './three.js';
+import {catalog} from './jackets.js?v=p23a';
 
 // 花日和 • a little shop built in metres, with the pavement edge at z=0.
 export function cafe(scene,hits=[]){
@@ -78,24 +79,24 @@ export function cafe(scene,hits=[]){
  }
  const box=(...a)=>put(cube,...a),ball=(m,c,x,y,z,r,h=r,d=r)=>put(orb,m,c,x,y,z,r,h,d),cyl=(m,c,x,y,z,r,h,rx=0,rz=0)=>put(tube,m,c,x,y,z,r,h,r,rx,0,rz),ring=(m,c,x,y,z,r,rx=0)=>put(hoop,m,c,x,y,z,r,r,r,rx);
  const pane=(x,y,z,w,h,ry=0)=>put(tile,glass,0xb5e6ec,x,y,z,w,h,1,0,ry);
- const text=(a,s,x,y,size,c,font='serif')=>{a.fillStyle=c;a.font=`bold ${size}px ${font}`;a.textAlign='center';a.textBaseline='middle';a.fillText(s,x,y)};
+ const text=(a,s,x,y,size,c,font='serif',maxW)=>{a.fillStyle=c;a.font=`bold ${size}px ${font}`;a.textAlign='center';a.textBaseline='middle';maxW?a.fillText(s,x,y,maxW):a.fillText(s,x,y)};
  function decal(w,h,draw){const map=paint(w,h,draw);return lit({map,emissiveMap:map,emissive:0xffd596,emissiveIntensity:.56})}
  const sign=decal(1536,256,(a,w,h)=>{
   a.fillStyle='#fff0c9';a.fillRect(0,0,w,h);a.strokeStyle='#ac703a';
   for(const i of [9,16]){a.lineWidth=i===9?5:2;a.strokeRect(i,i,w-2*i,h-2*i)}
-  text(a,'花 日 和',768,140,181,'#663125');text(a,'純 喫 茶',273,112,78,'#23564a');text(a,'K I S S A T E N',273,188,31,'#874537');
-  text(a,'珈 琲 と 菓 子',1268,115,52,'#23564a');text(a,'─  SINCE 1964  ─',1268,184,30,'#874537');
+  text(a,'花 日 和',768,140,181,'#663125');text(a,'拾 光 喫 茶',273,112,68,'#23564a');text(a,'Y I X I A N G R E N',273,188,28,'#874537');
+  text(a,'晚 风 与 旧 信',1268,115,52,'#23564a');text(a,'─  SINCE 2025  ─',1268,184,30,'#874537');
   for(const x of [479,1057]){a.fillStyle='#c76147';for(let i=0;i<5;i++){let t=2*PI*i/5;a.beginPath();a.ellipse(x+27*Math.sin(t),128-27*Math.cos(t),15,24,t,0,2*PI);a.fill()}a.fillStyle='#fbc253';a.beginPath();a.arc(x,128,9,0,2*PI);a.fill()}
  });
  const poster=decal(384,544,(a,w,h)=>{
   a.fillStyle='#f8dfb4';a.fillRect(0,0,w,h);a.fillStyle='#297573';a.fillRect(14,14,w-28,h-28);
-  text(a,'クリームソーダ',192,79,44,'#ffeabd');text(a,'M E L O N',192,476,32,'#ffeabd');
+  text(a,'海 风 汽 水',192,79,48,'#ffeabd');text(a,'C R E A M   S O D A',192,476,27,'#ffeabd');
   a.fillStyle='#a6d66b';a.beginPath();a.moveTo(108,210);a.lineTo(277,210);a.lineTo(222,398);a.lineTo(160,398);a.fill();
   a.fillStyle='#ffeacd';a.fillRect(179,395,24,24);a.fillRect(126,416,130,8);a.beginPath();a.arc(175,193,66,0,PI*2);a.fill();a.fillStyle='#ec4840';a.beginPath();a.arc(244,169,28,0,PI*2);a.fill();
   for(let i=0;i<18;i++){a.fillStyle='#faffe1';a.beginPath();a.arc(155+rand()*65,217+rand()*141,2+rand()*4,0,PI*2);a.fill()}
  });
  const open=decal(384,160,(a,w,h)=>{a.fillStyle='#762f25';a.fillRect(0,0,w,h);a.strokeStyle='#efca80';a.lineWidth=5;a.strokeRect(8,8,w-16,h-16);text(a,'OPEN',192,91,102,'#ffe7bb')});
- const menu=decal(512,512,(a,w,h)=>{a.fillStyle='#263434';a.fillRect(0,0,w,h);text(a,'─  本日のおすすめ  ─',256,72,39,'#ffce86');['ブレンド珈琲    450','喫茶プリン       400','ホットケーキ    600','ナポリタン       850'].forEach((s,i)=>text(a,s,256,166+81*i,37,'#fff5d7'))});
+ const menu=decal(512,512,(a,w,h)=>{a.fillStyle='#263434';a.fillRect(0,0,w,h);text(a,'─  店 内 指 引  ─',256,72,42,'#ffce86');['台 前 菜 单 · 全 部 文 章','虹 吸 珈 琲 · 今 日 一 篇','甜 点 橱 窗 · 标 签 分 类','木 质 台 历 · 时 光 归 档'].forEach((s,i)=>text(a,s,256,166+81*i,34,'#fff5d7','serif',460))});
  // Foundation, planked floor and back counter wall.
  box(shell,0x645455,-.5,.06,-2,6.94,.12,3.96);
  for(let i=0;i<19;i++)box(wood,i%3?oak:0xab6944,-.5,.136,-.195-i*.2,6.72,.035,.197);
@@ -229,13 +230,20 @@ export function cafe(scene,hits=[]){
   ball(room,cream,x,1.574,z,.073,.046);ball(room,0xd83437,x,1.61,z,.044,.05);
  }
  // A chalk menu and copper siphon on the display's walnut top.
- const chalk=decal(640,672,(a,w,h)=>{
+ const drawChalk=(a,w,h,lines)=>{
   a.fillStyle='#163734';a.fillRect(0,0,w,h);a.strokeStyle='#e9bd77';a.lineWidth=5;a.strokeRect(16,16,w-32,h-32);
-  text(a,'✦   花 日 和   ✦',320,92,54,'#ffc880');text(a,'文章菜单',320,219,119,'#fff7da');
-  a.fillStyle='#efbf7c';a.fillRect(67,309,506,4);
-  text(a,'手冲随笔  · · ·  01',320,395,57,'#fdf4d8');text(a,'雨天札记  · · ·  02',320,486,57,'#fdf4d8');
-  text(a,'—  J O U R N A L  —',320,594,43,'#ffc880');
- });
+  text(a,'✦   花 日 和   ✦',320,86,52,'#ffc880');text(a,'捕 风 书 单',320,206,108,'#fff7da');
+  a.fillStyle='#efbf7c';a.fillRect(67,294,506,4);
+  lines.forEach((s,i)=>text(a,s,320,382+94*i,46,'#fdf4d8','serif',520));
+  text(a,'—  点 击 翻 阅 全 部  —',320,598,38,'#ffc880');
+ };
+ const chalk=decal(640,672,(a,w,h)=>drawChalk(a,w,h,['01 · 近期文章','02 · 全部书架']));
+ catalog().then(rows=>{
+  if(!rows?.length||!chalk.map?.image)return;
+  const cut=s=>s.length>11?s.slice(0,10)+'…':s;
+  const picks=rows.slice(0,2).map((p,i)=>`0${i+1} · ${cut(p.title)}`);
+  const c=chalk.map.image;drawChalk(c.getContext('2d'),c.width,c.height,picks);chalk.map.needsUpdate=true;
+ }).catch(()=>{});
  const mx=-.255,mz=-2.09,angle=.63;
  box(wood,walnut,mx,2.028,mz,.63,.666,.052,0,angle);
  box(metal,gold,mx+.016,2.028,mz+.022,.598,.634,.005,0,angle);
@@ -264,7 +272,7 @@ export function cafe(scene,hits=[]){
  const date=new Date(),calendar=decal(512,436,(a,w,h)=>{
   a.fillStyle='#fff0cc';a.fillRect(0,0,w,h);a.fillStyle='#a13b32';a.fillRect(0,0,w,105);
   text(a,`${date.getFullYear()}  /  ${date.getMonth()+1} 月`,256,61,58,'#fff3db');
-  text(a,String(date.getDate()).padStart(2,'0'),256,233,222,'#3c332b');text(a,'—  归 档  —',256,382,54,'#a13b32');
+  text(a,String(date.getDate()).padStart(2,'0'),256,233,222,'#3c332b');text(a,'—  时 光 归 档  —',256,382,50,'#a13b32');
  });
  box(wood,oak,-.095,.634,-1.548,.564,.044,.296);
  box(wood,walnut,-.095,.845,-1.526,.414,.38,.115);

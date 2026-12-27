@@ -1,6 +1,7 @@
 import {railTime} from './railtime.js?v=p23a';
 import {seated} from './seat.js?v=p23a';
-import {newsstand} from './newsstand.js?v=p23a';
+import {newsstand} from './newsstand.js?v=copy1';
+import {catalog} from './jackets.js?v=p23a';
 import {tideVillage} from './tidevillage.js?v=p23a';
 import {tideLights} from './tidelights.js?v=p23a';
 import {fireworks} from './fireworks.js?v=p23a';
@@ -266,20 +267,32 @@ export function station(scene, interactive) {
   for(const x of [-2.37,-1.81,-1.38,-.3])box(x,1.69,-.355,.045,1.66,.06,iron);
   box(-.84,1.68,-.29,1.48,.64,.09,dark);
   hit(board(-.84,1.68,-.237,1.41,.57,'#ffe5ad',(text,c)=>{
-    text('汐  见  站',256,66,74,'#122f38');c.fillStyle='#127273';c.fillRect(0,126,512,81);text('←  海 岬     SHIOMI     灯 岛  →',256,167,28);
+    text('汐  见  站',256,66,74,'#122f38');c.fillStyle='#127273';c.fillRect(0,126,512,81);text('← 便利店  ·  标签索引  ·  花日和 →',256,167,27);
   }),'tags');
   box(-2.08,1.42,-.22,.82,1.11,.095,iron);
-  hit(board(-2.08,1.42,-.165,.754,1.04,'#162930',text=>{
-    text('夜 车 时 刻',256,76,66);text('D E P A R T U R E S',256,154,33,'#80d9d2');
-    ['21:35  海岬','22:10  南湾','23:27  灯岛','00:05  终点'].forEach((s,i)=>text(s,256,260+95*i,57,'#ffbe62'));
-    text('·  归 档  ·',256,638,45);
+  const drawTimetable=(text,rows)=>{
+    text('夜 车 时 刻',256,76,64);text('A R C H I V E S',256,154,32,'#80d9d2');
+    rows.forEach((s,i)=>text(s,256,260+95*i,44,'#ffbe62'));
+    text('·  时 光 归 档  ·',256,638,42);
+  };
+  const ttBoard=hit(board(-2.08,1.42,-.165,.754,1.04,'#162930',text=>{
+    drawTimetable(text,['21:35  便利店','22:10  汐见海','23:27  花日和','00:05  归档站']);
   }),'archives');
+  catalog().then(rows=>{
+    if(!rows?.length||!ttBoard.material.map?.image)return;
+    const cut=s=>s.length>8?s.slice(0,7)+'…':s;
+    const lines=rows.slice(0,4).map(p=>`${p.date.slice(2,7).replace('-','.')}  ${cut(p.title)}`);
+    const c=ttBoard.material.map.image,ctx=c.getContext('2d');
+    ctx.fillStyle='#162930';ctx.fillRect(0,0,c.width,c.height);ctx.textAlign='center';ctx.textBaseline='middle';
+    drawTimetable((s,a,b,size,color='#ffecd0')=>{ctx.font=`bold ${size}px sans-serif`;ctx.fillStyle=color;ctx.fillText(s,a,b,484)},lines);
+    ttBoard.material.map.needsUpdate=true;
+  }).catch(()=>{});
   const crate=box(-.67,.23,.91,.84,.46,.51,wood);hit(crate,'posts');
   [iron,cream,red,dark,amber,iron,red].forEach((m,i)=>{const x=-.99+i*.105,h=.36+.055*Math.sin(i*2);box(x,.46+h/2,.91,.093,h,.32,m);
    const print=board(x,.46+h/2,1.072,.087,h-.02,'#f9eed2',()=>{});print.userData.volume=i;print.userData.spine=true;hit(print,'posts');
    const spine=new T.Mesh(cube,cream);spine.scale.set(.105,h,.33);spine.position.set(x,.46+h/2,.91);spine.updateMatrixWorld();hit(spine,'posts');print.userData.target=spine;
   });
-  hit(board(-.67,.25,1.172,.66,.254,'#f9d8a1',text=>text('漂 流 书 箱',256,100,78,'#563720')),'posts');
+  hit(board(-.67,.25,1.172,.66,.254,'#f9d8a1',text=>text('漂流书箱 · 书架',256,100,62,'#563720')),'posts');
   // Tuck luggage beside the timetable, not in front of the letter.
   box(-2.154,.226,.774,.54,.45,.32,lit(0xa65531)).name='travel case';
   repeat(2,cream,i=>[-2.31+i*.31,.231,.774,.042,.46,.33]);
@@ -306,7 +319,7 @@ export function station(scene, interactive) {
     repeat(15,ice,i=>[.669+i%5*.139,.87+Math.floor(i/5)*.268,.428,.061,.018,.01]);
     box(1.18,.63,.318,.156,.225,.044,dark);box(1.18,.66,.344,.111,.026,.02,amber);
     box(.946,.26,.32,.59,.163,.051,dark);box(.946,.31,.35,.55,.028,.024,iron);
-    board(.797,.64,.314,.42,.202,'#922c27',text=>text('潮 汐 汽 水',256,124,79));glow(.95,1.3,.44,1.74,0x6beeff,.24);
+    board(.797,.64,.314,.42,.202,'#922c27',text=>text('雾岭 · 白桃乌龙',256,124,62));glow(.95,1.3,.44,1.74,0x6beeff,.24);
   }
   const eastBay=fn=>(x,y,z,...rest)=>fn(x+east,y,z-.085,...rest);
   vending(eastBay(box),(n,m,layout)=>repeat(n,m,i=>{const row=layout(i);row[0]+=east;row[2]-=.085;return row}),eastBay(board),eastBay(glow));

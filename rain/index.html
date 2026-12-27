@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#081526">
 <title>雨夜便利店 · 异乡人</title>
-<link rel="stylesheet" href="./ui.css?v=tide2">
+<link rel="stylesheet" href="./ui.css?v=ctrl2">
 <link rel="stylesheet" href="./reading.css?v=shelf1">
 </head>
 <body data-scene="loading">
@@ -22,10 +22,10 @@
     <a id="classic" href="../?classic=1">经典版</a>
   </div>
 </header>
-<div id="dial"></div><button id="hillRoute" hidden></button><button id="snap" hidden>拍照</button><span hidden id="roomTips">菜单 · 文章　咖啡 · 今日一篇<br>甜点 · 标签　台历 · 归档</span><button id="myFilm" hidden>相册</button><output hidden id="walkHint"></output><button id="directRoute" hidden></button><button id="walk"></button><div id="veil"></div>
+<div id="dial"></div><button id="hillRoute" hidden></button><button id="snap" hidden>拍照</button><span hidden id="roomTips">台前菜单 · 全部文章　虹吸珈琲 · 今日一篇<br>甜点橱窗 · 标签分类　木质台历 · 时光归档</span><button id="myFilm" hidden>相册</button><output hidden id="walkHint"></output><button id="directRoute" hidden></button><button id="walk"></button><div id="veil"></div>
 <div class="notice" role="status">
-  <div class="waiting"><i></i>正在点亮店灯…</div>
-  <div class="offline"><strong>雨夜便利店</strong>场景暂时无法显示，仍可浏览博客。<a href="./">重新加载</a></div>
+  <div class="waiting"><i></i>正在点亮街角那盏灯…</div>
+  <div class="offline"><strong>雨夜便利店</strong>今晚暂时打烊了，但书架仍为你亮着。<a href="./">重新加载</a></div>
 </div>
 <footer class="dock">
   <button id="door" disabled><span>进店</span><svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
@@ -40,7 +40,7 @@
 <dialog id="reader" aria-labelledby="heading">
   <div class="sheet">
     <div class="titlebar"><h2 id="heading"></h2><button id="close" aria-label="回到场景" autofocus>回到场景<svg viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></svg></button></div>
-    <section id="page" hidden></section><div id="guide" hidden><p>散步时，左下方向盘行走，拖动画面环顾，双指调整视野。键盘也可以用 WASD。点俯瞰返回，往店门走可自动进出，沿走廊走或点木牌都能到下一站。</p><p>在便利店挑一本新书，按住书封可看完整篇名，到车站翻漂流书箱、去站台左侧的卖店取阅今日一篇，或去花日和点一壶今日推荐。</p><button id="cold">打开饮料柜</button></div>
+    <section id="page" hidden></section><div id="guide" hidden><p>散步时，电脑端直接移动鼠标转向（按 ESC 释放鼠标，点画面重新锁定），WASD 行走；手机端用左下方向盘移动，直接滑动画面转向，双指缩放视野。点俯瞰返回，走近店门可自动进出，沿走廊或点路牌可去往下一站。</p><p>在雨夜便利店挑一本近期刊录、拉开夜间冰柜挑一罐特调；去汐见站翻漂流书箱、在书报亭取阅今日一篇；去花日和点一壶虹吸珈琲，或是拆开留给你的那几封旧信。</p><button id="cold">打开夜间冰柜</button></div>
     <div id="library">
       <input id="query" type="search" placeholder="搜索标题、标签或日期" aria-label="搜索标题、标签或日期" autocomplete="off">
       <div id="filters"></div><div id="count" role="status"></div><div id="items"></div>
@@ -49,6 +49,6 @@
 <section id="radio" hidden><p id="track"></p><audio controls preload="none" style="width:100%"></audio></section></dialog>
 <script>setTimeout(function(){if(document.body.dataset.scene==='loading')document.body.dataset.scene='failed'},12000)</script>
 <script type="module" async src="./ui.js?v=shelf1"></script>
-<script type="module" src="./main.js?v=shelf1"></script>
-<dialog id="eggNote"><h3></h3><p></p><form method="dialog"><button>折好收起</button></form></dialog><dialog id="memoryPrint"><img id="oldPrint" alt="汐见站的两个人"><form method="dialog"><button>那天，我们等了下一班车。 · 收起</button></form></dialog></body>
+<script type="module" src="./main.js?v=copy1"></script>
+<dialog id="eggNote"><h3></h3><p></p><form method="dialog"><button>折好收进口袋</button></form></dialog><dialog id="memoryPrint"><img id="oldPrint" alt="汐见站的两个人"><form method="dialog"><button>风吹过汐见站的那天，我们故意错过了末班车。 · 收起</button></form></dialog></body>
 </html>
