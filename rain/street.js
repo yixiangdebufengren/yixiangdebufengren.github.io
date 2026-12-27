@@ -11,40 +11,162 @@ export function street({T,scene,box,rod,sign,glow,hit}) {
     if(!batches.has(g)) batches.set(g,[]);
     batches.get(g).push([obj.matrix,new T.Color(c)]);
   }
+  // Preserve the full 18-sided profile and the main scene's shadow flags.
+  const posts=new T.CylinderGeometry(1,1,1,18);
+  const post=(x,y,z,r,h,c)=>part(posts,x,y,z,r,h,r,c);
   const rect=(...p)=>part(cube,...p);
   function bar(a,b,r,c=ink){
     const v=vec(...b).sub(vec(...a)), p=vec(...a).addScaledVector(v,.5);
     part(tube,p.x,p.y,p.z,r,v.length(),r,c,new T.Quaternion().setFromUnitVectors(up,v.normalize()));
   }
-  // Feather asphalt over the reflector before its square boundary, then into mist.
-  const asphalt=new T.PlaneGeometry(104,104,104,104), colors=[];
+  // Both panels use the same metre grid and the same colour at every seam vertex.
   const smooth=T.MathUtils.smoothstep;
-  for(let i=0;i<asphalt.attributes.position.count;i++){
-    const x=asphalt.attributes.position.getX(i),z=-asphalt.attributes.position.getY(i);
-    const r=Math.hypot(x,z),edge=smooth(r+.28*Math.sin(x+z),5.2,7.65);
-    const tone=.72+.19*Math.cos(z*.94)+.09*Math.sin(x*3+z);
-    colors.push(tone,tone,tone,edge*(1-smooth(r,17,50)));
+  function paintRoad(geometry){
+    const pos=geometry.attributes.position,colors=[];
+    for(let i=0;i<pos.count;i++){
+      const x=pos.getX(i),z=-pos.getY(i);
+      const tone=.72+.19*Math.cos(z*.94)+.09*Math.sin(x*3+z);
+      colors.push(tone,tone,tone,1-smooth(Math.hypot(x,z),17,50));
+    }
+    geometry.setAttribute('color',new T.Float32BufferAttribute(colors,4));
   }
-  asphalt.setAttribute('color',new T.Float32BufferAttribute(colors,4));
+  const asphalt=new T.PlaneGeometry(104,104,104,104);
+  paintRoad(asphalt);
+  let initialized=false;
+  function joinRoad(){
+    initialized=true;
+    const road=scene.children.find(o=>o.isReflector);
+    if(!road)return;
+    const indices=asphalt.index.array,outer=[];
+    for(let row=0,i=0;row<104;row++)for(let col=0;col<104;col++,i+=6){
+      if(row>=44 && row<60 && col>=44 && col<60)continue;
+      for(let j=0;j<6;j++)outer.push(indices[i+j]);
+    }
+    asphalt.setIndex(outer);
+    paintRoad(road.geometry);
+    road.material.uniforms.asphaltTint={value:pavement.color};
+    road.material.needsUpdate=true;
+  }
   const pavement=new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false});
   const streetbed=new T.Mesh(asphalt,pavement);
-  streetbed.rotation.x=-pi/2; streetbed.position.y=.007;streetbed.renderOrder=-2;scene.add(streetbed);
-  // Receding blocks on the back and left only; the east passage stays open.
-  const panes=[];
-  for(const [x,z,w,h,d] of [[-24,-15,7,9,5],[-15,-21,8,12,6],[-7,-23,6,8,6],[1,-21,7,11,5],[10,-24,9,14,7],[19,-21,6,9,5],[-22,-6,7,10,6],[-23,3,7,7,9],[-14,1,4,4.6,6],[-13,-6,5,6,6],[-9,-13,5,4,4],[-2,-14,7,5,5],[6,-13,6,3.6,4],[15,-14,7,6,6]]){
-    const far=Math.hypot(x,z)>19,blue=far?'#435878':'#263951';
-    rect(x,h/2,z,w,h,d,blue);rect(x-w*.14,h+.32,z,w*.36,.65,d*.53,blue);
-    for(let i=0;i<(far?4:2);i++){
-      const y=h-1-(i%3)*1.18,offset=(i%4-1.5)*.19;
-      panes.push([x+w*offset,y,z+d/2+.018,.74,.39,.035]);
-      if(i===1&&x<0) panes.push([x+w/2+.018,y,z+d*.22,.035,.4,.68]);
-    }
+  streetbed.rotation.x=-pi/2; streetbed.position.y=.005;streetbed.renderOrder=-2;scene.add(streetbed);
+  // Let the existing PCF light reach the mirror without touching Reflector.
+  const shade=new T.Mesh(new T.PlaneGeometry(52,52),new T.ShadowMaterial({color:0x111932,depthWrite:false}));
+  shade.name='Street shadows';shade.rotation.x=-pi/2;shade.position.y=.028;
+  shade.receiveShadow=true;shade.renderOrder=0;scene.add(shade);
+  // Keep the two boardwalks clear, including the west vestibule at (-11,5.3).
+  // Group by lot within two instanced draws so an orbit can cut away whole
+  // foreground buildings without leaving lighted windows hanging in mid-air.
+  const parcels=[],walls=[],panes=[];
+  let seed=331;
+  const random=()=> (seed=seed*16807%2147483647)/2147483647;
+  const lots=[[-24,-15,7,9,5],[-15,-21,8,12,6],[-7,-23,6,8,6],[1,-21,7,11,5],[10,-24,9,14,7],[19,-21,6,9,5],[-22,-6,7,10,6],[-23,3,7,7,9],[-14,.2,4,4.6,5],[-13,-6,5,6,6],[-9,-13,5,4,4],[-2,-14,7,5,5],[6,-13,6,3.6,4],[15,-14,7,6,6],
+    [14,-5,6,5.6,6],[22,-8,7,8,6],[29,1,6,7,8],[18,14,8,6,6],[10,19,5,5,5],[-8,18,7,4.6,5],[-17,14,6,6,7],[-25,17,6,8,6],[-2,26,8,8,6]];
+  // Staggered outer ridges of flats, with a lower saddle facing the sea.
+  for(let i=0;i<28;i++){
+    const a=(i+random()*.22)*pi/14,r=36+random()*6;
+    const h=6+random()*6+9*Math.max(0,Math.sin(3*a+.3))**2;
+    lots.push([r*Math.cos(a),r*Math.sin(a),4+random()*2,h,4+random()*1.5]);
   }
-  const amber=new T.MeshBasicMaterial(),windows=new T.InstancedMesh(cube,amber,panes.length);
-  panes.forEach(([x,y,z,w,h,d],i)=>{
-    windows.setMatrixAt(i,new T.Matrix4().makeScale(w,h,d).setPosition(x,y,z));
-    windows.setColorAt(i,new T.Color(i%5===0?'#a6c5d9':'#ffcc89').multiplyScalar(.42+.17*(i%4)));
-  });scene.add(windows);
+  for(const [x,z,w,h,d] of lots){
+    const radius=Math.hypot(x,z),far=radius>32,near=radius<20;
+    const blue=new T.Color(far?'#526989':near?'#344964':'#435878').multiplyScalar(.76+random()*.48);
+    const start=[walls.length,panes.length];
+    walls.push([x,h/2,z,w,h,d,blue],[x,h,z,w+.24,.13,d+.24,ink]);
+    // Plinth and coping track the same cutaway as each building.
+    if(!far){
+      walls.push([x,.063,z,w+1.52,.126,d+1.52,near?'#566478':'#495770'],
+                 [x,.24,z,w+.14,.25,d+.14,ink]);
+      for(const k of [-1,1]){
+        walls.push([x,.11,z+k*(d*.5+.72),w+1.52,.09,.09,steel],
+                   [x+k*(w*.5+.72),.11,z,.09,.09,d+1.37,steel]);
+      }
+    }
+    const roof=.45+random()*.94;
+    walls.push([x-w*.14,h+roof/2,z,w*.36,roof,d*.53,blue]);
+    if(h>13){
+      walls.push([x,h+roof+.82,z,.07,1.7,.07,ink],[x,h+roof+1.31,z,1.14,.045,.046,steel]);
+      panes.push([x,h+roof+1.72,z,.14,.14,.14,'#ee6451']);
+    }
+    // Local horizontal axis follows each inward-facing elevation.
+    for(const side of [false,true]){
+      const s=Math.sign(side?-x:-z)||1,len=side?d:w;
+      const face=(list,u,y,v,b,k,l,c)=>list.push(side?[x+s*(w/2+v),y,z+u,l,k,b,c]:[x+u,y,z+s*(d/2+v),b,k,l,c]);
+      const cols=Math.max(2,Math.floor(len/1.6)),rows=Math.max(1,Math.max(1,Math.round(h/2.95)));
+      for(let j=0;j<rows;j++){
+        const y=h-(j+.48)*h/rows;
+        if(near&&j<rows-1)face(walls,0,y-.61,.22,len*.87,.11,.48,steel);
+        for(let i=0;i<cols;i++){
+          const u=((i+.5)/cols-.5)*len;
+          if(near)face(walls,u,y,.025,1.22,1,.075,ink);
+          if(random()>(far?.23:.41))continue;
+          const color=new T.Color(random()<.28?'#a6c5d9':'#ffcc89').multiplyScalar((far?.24:.42)+random()*.32);
+          face(panes,u,y,.072,1.04,.75,.036,color);
+          if(near)face(walls,u+.12,y,.104,.052,.8,.04,ink);
+        }
+      }
+      if(near && side===(Math.abs(x)>Math.abs(z))){
+        face(walls,0,1.05,.12,1.23,2.1,.09,ink);
+        face(walls,0,2.27,.36,2.23,.14,.81,random()<.5?'#704042':'#356463');
+        face(panes,0,2.17,.58,1.48,.065,.07,'#fdb976');
+        face(walls,len*.42,h*.5,.09,.1,h,.12,steel);
+      }
+    }
+    parcels.push({x,z,hw:w/2+.12,hd:d/2+.12,top:h+roof+(h>13?1.79:0),start,end:[walls.length,panes.length],scale:1});
+  }
+  const amber=new T.MeshBasicMaterial();
+  const city=[walls,panes].map((list,k)=>{
+    const mesh=new T.InstancedMesh(cube,k?amber:new T.MeshStandardMaterial({roughness:.85}),list.length);
+    const matrix=new T.Matrix4();
+    list.forEach(([x,y,z,w,h,d,c],i)=>{
+      mesh.setMatrixAt(i,matrix.makeScale(w,h,d).setPosition(x,y,z));mesh.setColorAt(i,new T.Color(c));
+    });
+    mesh.computeBoundingSphere();mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);scene.add(mesh);return mesh;
+  });
+  // The reflected eye must reuse the main pass, even though it lacks shopOrbit.
+  const prior=scene.onBeforeRender;
+  let orbit=false,px,py,pz;
+  const dirty=[false,false];
+  scene.onBeforeRender=function(renderer,world,camera){
+    prior?.apply(this,arguments);
+    const {x,y,z}=camera.position;
+    const active=!!camera.userData.shopOrbit;
+    if(y<0 || (orbit===active && (!active || (x===px && y===py && z===pz))))return;
+    orbit=active;px=x;py=y;pz=z;
+    dirty.fill(false);
+    const dist=Math.hypot(x,z),ux=x/(dist||1),uz=z/(dist||1);
+    const ax=Math.abs(ux),az=Math.abs(uz);
+    for(const lot of parcels){
+      // Signed depth is measured from the shop, not from the camera. Fade
+      // inside both endpoints so neither half-plane can inherit a partial cut.
+      const along=ux*lot.x+uz*lot.z,remaining=dist-along;
+      let scale=1;
+      if(camera.userData.shopOrbit && along>0 && remaining>0){
+        const depth=ax*lot.hw+az*lot.hd,span=az*lot.hw+ax*lot.hd;
+        const near=Math.max(0,along-depth),t=near/dist;
+        // Project the footprint against the narrowing sightline to the shop.
+        const overlap=span+5.5*(1-t)-Math.abs(ux*lot.z-uz*lot.x);
+        const rise=lot.top-(1.45+(y-1.45)*t);
+        scale-=smooth(along,0,2)*smooth(remaining,0,2)*smooth(overlap,0,1.8)*smooth(rise,0,1.5);
+      }
+      if(scale===lot.scale)continue;
+      lot.scale=scale;
+      for(let k=0;k<2;k++){
+        const attr=city[k].instanceMatrix,list=k?panes:walls;
+        for(let i=lot.start[k];i<lot.end[k];i++){
+          attr.array[16*i+5]=list[i][4]*Math.max(scale,.001);
+          attr.array[16*i+13]=scale<.002?-200:list[i][1]*scale;
+        }
+        // Retain pending writes if culled. Reuse each lot's range until uploaded.
+        if(lot.start[k]===lot.end[k])continue;
+        const range=lot.ranges[k];
+        if(!attr.updateRanges.includes(range))attr.updateRanges.push(range);
+        dirty[k]=true;
+      }
+    }
+    for(let k=0;k<2;k++)if(dirty[k])city[k].instanceMatrix.needsUpdate=true;
+  };
+  for(const lot of parcels)lot.ranges=lot.start.map((i,k)=>({start:i*16,count:(lot.end[k]-i)*16}));
   // Paving joints and a narrow rain gutter.
   box(-.3,.069,-1.9,11.8,.138,9,'#333944');
   for(let i=0;i<10;i++) for(let j=0;j<8;j++){
@@ -60,12 +182,12 @@ export function street({T,scene,box,rod,sign,glow,hit}) {
   const paint='#a4b3be';
   for(let i=0;i<6;i++) box(4.31,.006,3.35+i*.79,2.17,.012,.41,paint,.09,.74);
   for(const [x,z,w,d] of [[-2.76,3,10.48,.077],[5.98,-2.48,.077,11.04],[2.56,4.18,.15,2.42],[-6.94,5.55,1.8,.083],[-3.35,5.55,1.8,.083],[.24,5.55,1.8,.083]]) rect(x,.006,z,w,.012,d,paint);
-  rod(-1.82,.008,3.95,.4,.016,steel); rod(-1.82,.018,3.95,.367,.009,ink);
+  post(-1.82,.008,3.95,.4,.016,steel); post(-1.82,.018,3.95,.367,.009,ink);
   for(let i=-3;i<=3;i++) rect(-1.82,.025,3.95+i*.086,.52-Math.abs(i)*.05,.006,.023,steel);
   // Utility poles around the two far edges, leaving the shop silhouette clear.
   const poles=[[-5.83,2.11],[-5.83,-5.91],[5.17,-5.91]];
   for(const [x,z] of poles){
-    rod(x,3.18,z,.089,6.06,'#495560'); rod(x,.7,z,.112,1.1,ink);
+    post(x,3.18,z,.089,6.06,'#495560'); post(x,.7,z,.112,1.1,ink);
     for(let i=0;i<3;i++) part(tube,x,.57+i*.25,z,.115,.11,.115,'#ecad48');
     for(const y of [4.02,4.3,5.2,5.84]) part(tube,x,y,z,.112,.073,.112,ink);
     rect(x,5.84,z,1.29,.076,.083,ink);
@@ -87,7 +209,8 @@ export function street({T,scene,box,rod,sign,glow,hit}) {
   rect(-5.83,4.21,3.51,.43,.15,.82,ink);
   box(-5.83,4.105,3.51,.36,.075,.74,'#ffe2a0',2.4);
   glow(-5.83,4,3.53,2.25,'#ffbc64',.52);
-  const lamp=new T.PointLight('#ffb96c',5,6); lamp.position.set(-5.83,3.79,3.51);scene.add(lamp);
+  // The main lighting rig supplies this bulb after street construction.
+  let lamp;
   // Illuminated drink machine, with two rows of cans and a return slot.
   const X=-5.1;
   hit(box(X,1.18,1.18,1.14,2,.78,'#315e7b'),'drink:9');
@@ -107,7 +230,7 @@ export function street({T,scene,box,rod,sign,glow,hit}) {
   rect(X,.51,1.588,.72,.226,.06,ink); rect(X,.59,1.624,.66,.038,.03,steel);
   glow(X,1.69,1.79,2.1,'#64e6ff',.27);
   // Postbox on a cast iron foot.
-  rod(4.93,.54,1.83,.092,.78,ink);rod(4.93,.195,1.83,.23,.09,steel);
+  post(4.93,.54,1.83,.092,.78,ink);post(4.93,.195,1.83,.23,.09,steel);
   hit(box(4.93,1.23,1.83,.64,.82,.49,red,.18),'about');
   rect(4.93,1.65,1.83,.69,.068,.55,'#f44934');
   rect(4.93,1.46,2.084,.49,.085,.035,ink);
@@ -128,6 +251,15 @@ export function street({T,scene,box,rod,sign,glow,hit}) {
   rect(...P(.58,.645),.34,.035,.36,ink);rect(...P(-.58,.41),.48,.03,.19,steel);
   box(...P(-.825,.405),.053,.07,.13,'#fc412c',.8);
   bar(P(-.12,-.04),P(-.23,-.365,.16),.014);
+  // A rear-rack bungee, pedals and a dynamo headlight under the basket.
+  for(const side of [-1,1]){
+    bar(P(-.57,0,side*.05),P(-.73,.4,side*.08),.011,steel);
+    bar(P(-.63,.43,side*.09),P(-.55,.43,-side*.09),.009,red);
+    bar(P(-.12,-.04,side*.067),P(-.12+.12*side,-.04-.09*side,side*.067),.015,steel);
+    rect(...P(-.12+.12*side,-.04-.09*side,side*.118),.082,.026,.094,ink);
+  }
+  bar(P(.42,.32),P(.68,.33),.018,steel);
+  rect(...P(.69,.33),.076,.079,.088,cream);
   // Glazed pots and low clusters of foliage.
   for(const [x,z,s] of [[-3.89,1.51,.86],[-3.33,1.44,.57],[4.09,1.49,.78],[5.02,-3.96,1.16],[5.02,-3.18,.83],[-5.45,-2,1.4]]){
     part(tube,x,.15+.2*s,z,.267*s,.4*s,.267*s,'#974d3e');
@@ -139,29 +271,47 @@ export function street({T,scene,box,rod,sign,glow,hit}) {
   }
   const mat=new T.MeshStandardMaterial({roughness:.58,metalness:.16});
   for(const [geometry,items] of batches){
-    const mesh=new T.InstancedMesh(geometry,mat,items.length);
+    const mesh=new T.InstancedMesh(geometry,geometry===posts?new T.MeshStandardMaterial():mat,items.length);
+    mesh.receiveShadow=true;
+    if(geometry===posts||geometry===cube||geometry===leaf)mesh.castShadow=true;
+    mesh.matrixAutoUpdate=false;
     items.forEach(([m,c],i)=>{mesh.setMatrixAt(i,m);mesh.setColorAt(i,c)});
     scene.add(mesh);
   }
   // Soft spill on the wet roadway, without additional dynamic lights.
-  const spill=new T.PlaneGeometry(18,8,72,32),rgba=[];
+  const spill=new T.PlaneGeometry(18,8,72,32),rgba=[],beam=[];
   for(let i=0;i<spill.attributes.position.count;i++){
     const x=spill.attributes.position.getX(i),z=4-spill.attributes.position.getY(i);
     const warm=Math.exp(-((x+5.83)**2/3.1+(z-3.51)**2/2.4));
     const door=Math.exp(-(x*x/6+(z-2.35)**2/3.3));
+    const cross=Math.max(0,z-1);
+    beam.push(Math.max(0,1-Math.abs(x)/(.98+.37*cross))**.6*Math.exp(-cross*.56));
     const cool=Math.exp(-((x-4.8)**2/2+(z-2.9)**2/3));
     rgba.push(warm+.52*door+.12*cool,.49*warm+.32*door+.29*cool,.17*warm+.16*door+.47*cool,1);
   }
   spill.setAttribute('color',new T.Float32BufferAttribute(rgba,4));
   const pool=new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,fog:false,blending:T.AdditiveBlending});
-  const wash=new T.Mesh(spill,pool);wash.rotation.x=-pi/2;wash.position.set(0,.011,4);wash.renderOrder=-1;scene.add(wash);
+  // Modulate the existing wash in the vertex stage, without another light.
+  const gap={value:0};
+  spill.setAttribute('doorBeam',new T.Float32BufferAttribute(beam,1));
+  pool.onBeforeCompile=shader=>{
+    shader.uniforms.gap=gap;
+    shader.vertexShader='attribute float doorBeam; uniform float gap;\n'+shader.vertexShader.replace(
+      '#include <color_vertex>','#include <color_vertex>\n vColor.rgb+=vec3(1.4,.68,.19)*doorBeam*gap;');
+  };
+  const wash=new T.Mesh(spill,pool);wash.rotation.x=-pi/2;wash.position.set(0,.011,4);wash.renderOrder=-1.5;scene.add(wash);
   const dusk=new T.Color('#263955'),day=new T.Color('#708398');
-  return (t,mode,hour)=>{
+  const tick=(t,mode,hour)=>{
+    if(!initialized)joinRoad();
     const sun=smooth(Math.cos(((hour??20)-12)*pi/12),-.25,.33);
     const night=1-sun*(mode==='storm'||mode==='blizzard'?.58:mode==='rain'||mode==='fog'?.77:1);
+    shade.material.opacity=.06+.38*(1-night)**2;
     pavement.color.copy(dusk).lerp(day,1-night);
     amber.color.setScalar(.09+.78*night);
+    gap.value=scene.userData.doorGap||0;
     pool.opacity=.035+night*(mode==='rain'||mode==='storm'?.31:.22);
-    lamp.intensity=(.12+.88*night)*(5+.075*Math.sin(t*2.6)+.04*Math.sin(t*13.2));
+    lamp ??= scene.children.find(o=>o.isPointLight && Math.abs(o.position.x+5.8)<.1 && Math.abs(o.position.z-3.5)<.1);
+    if(lamp)lamp.intensity=(.08+.92*night)*(22+.075*Math.sin(t*2.6)+.04*Math.sin(t*13.2));
   };
+  return tick;
 }

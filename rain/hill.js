@@ -1,8 +1,8 @@
 import * as T from './three.js';
-import {props} from './hillprops.js';
-import {horizon} from './horizon.js';
-import {meadow} from './meadow.js';
-import {air} from './air.js';
+import {props} from './hillprops.js?v=p23a';
+import {horizon} from './horizon.js?v=p23a';
+import {meadow} from './meadow.js?v=p23a';
+import {air} from './air.js?v=p23a';
 export function hillWorld(cam){
  const scene=new T.Scene(),hits=[],sky=horizon(scene),field=meadow(scene),update=props(scene,hits),weather=air(scene,cam,'hill');
  const hat=new T.Mesh(new T.LatheGeometry([[0,.01],[.44,0],[.45,.02],[.23,.05],[.2,.21],[.14,.25],[0,.25]].map(a=>new T.Vector2(...a)),48),new T.MeshStandardMaterial({color:0xffedc9,side:T.DoubleSide}));

@@ -102,11 +102,12 @@ function dust(scene,wind){
 
 export function canopy(scene){
   const prior=scene.onBeforeRender;
-  scene.onBeforeRender=function(renderer,...args){
-    prior?.call(this,renderer,...args);
+  scene.onBeforeRender=function(renderer){
+    prior?.apply(this,arguments);
     if(renderer.shadowMap){renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap}
   };
   const sky=new T.HemisphereLight(), sun=new T.DirectionalLight();
+  sky.userData.canopyLight=sun.userData.canopyLight=true;
   sun.target.position.set(-.55,1.3,0);sun.castShadow=true;
   const shadow=sun.shadow;shadow.mapSize.set(1536,1536);
   Object.assign(shadow,{bias:-.00022,normalBias:.019,autoUpdate:false,needsUpdate:true});
@@ -117,12 +118,14 @@ export function canopy(scene){
   });
   const wind={value:0}, shade=penumbra(scene,tree(scene,wind),wind), specks=dust(scene,wind);
   const tint=new T.Color(), d=new T.Vector3(), smooth=T.MathUtils.smoothstep;
-  let last=NaN;
+  let last=NaN,previousMode;
   function update(t,mode,hour){
+    wind.value=t;
+    if(last===hour&&previousMode===mode)return;
+    previousMode=mode;
     const a=(hour-6)*Math.PI/12, h=Math.sin(a), day=smooth(h,-.23,.29), gold=1-smooth(Math.abs(h),.03,.58);
     const cloud=({storm:.97,blizzard:.94,fog:.88,rain:.8,snow:.61})[mode]??0;
     const direct=smooth(h,0,.46)*(1-cloud)**2;
-    wind.value=t;
     sky.color.setHex(0x89aaf1).lerp(tint.setHex(0xc8e0ff),day).lerp(tint.setHex(0xffc7ac),gold*.43*(1-cloud));
     sky.groundColor.setHex(0x635377).lerp(tint.setHex(0xd0ac8a),day);
     sky.intensity=.62+day*(1.03+.29*cloud)+(mode==='snow'?.26:0);

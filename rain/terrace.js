@@ -54,6 +54,7 @@ export function terrace(scene){
   }
   function planter(x,z,w,a){
     local(x,0,z,a);box(0x55352c,0,.18,0,w,.27,.41);
+    for(const end of [-1,1])for(const side of [-1,1])box(bronze,end*(w*.5-.11),.023,side*.17,.105,.046,.108);
     for(const side of [-1,1]){
       for(let j=0;j<3;j++)box([0x925336,0xb8784d,0xa66844][j],0,.09+j*.095,.216*side,w,.089,.03);
       box(timber,side*w*.5,.18,0,.034,.294,.46);box(0xce9057,0,.335,.214*side,w+.055,.035,.056);
@@ -82,7 +83,7 @@ export function terrace(scene){
   function chair(x,z,a){
     local(x,0,z,a);cyl(timber,0,.418,0,.247,.06);orb(teal,0,.457,0,.235,.047,.235);ring(0xe0bb80,0,.461,0,.232,band);
     for(const u of [-1,1])for(const v of [-1,1]){
-      rod(timber,.023,[u*.196,.018,v*.197],[u*.145,.415,v*.145]);rod(bronze,.024,[u*.196,.007,v*.197],[u*.19,.052,v*.19]);
+      rod(timber,.023,[u*.196,.018,v*.197],[u*.145,.415,v*.145]);rod(bronze,.024,[u*.196,.001,v*.197],[u*.19,.052,v*.19]);
     }
     ring(timber,0,.213,0,.235);
     const back=(f,h)=>[.24*sin(f),.435+.474*h,.235*cos(f)+h*.054];
@@ -90,24 +91,31 @@ export function terrace(scene){
     for(const h of [.88,1])sweep(timber,.029,22,u=>back((u-.5)*2.16,h));
   }
   function cafe(x,z,alt){
-    local(x,0,z);cyl(bronze,0,.033,0,.292,.051);orb(bronze,0,.064,0,.188,.08,.188);cyl(bronze,0,.38,0,.057,.67);
+    local(x,0,z);cyl(bronze,0,.027,0,.292,.054);orb(bronze,0,.064,0,.188,.08,.188);cyl(bronze,0,.38,0,.057,.67);
     for(const y of [.146,.598,.65])ring(gold,0,y,0,.062,tyre);
     cyl(bronze,0,.686,0,.32,.053);cyl(0x85482b,0,.737,0,.56,.066);ring(gold,0,.747,0,.555,band);cyl(0xe0ac72,0,.772,0,.556,.016);
     ring(0x99603c,0,.779,0,.531,band);
-    const X=-.28,D=-.043;
+    const X=-.28,D=-.075;
     cyl(cream,X,.792,D,.145,.017);ring(gold,X,.801,D,.134,band);
     orb(cream,X,.88,D,.099,.083,.099);cyl(cream,X,.905,D,.099,.059);ring(cream,X,.935,D,.097);put(loop,cream,X-.104,.884,D,.046,.041,.046);
     cyl(0x72391e,X,.935,D,.091,.004);cyl(0xce8648,X,.938,D,.083,.003);
     for(let i=0;i<4;i++)for(const s of [-1,1])orb(cream,X+s*.019,.94,D+i*.019-.034,.028-i*.003,.002,.009,[0,s*.48,0]);
-    const P=.277; cyl(alt?cream:teal,P,.794,0,.161,.023);ring(gold,P,.805,0,.149,band);
+    // Brass spoon on the saucer; leave the sealed letter and the cup handle clear.
+    rod(gold,.006,[X+.107,.809,D-.061],[X+.141,.81,D+.094]);
+    orb(gold,X+.107,.81,D-.061,.015,.004,.024,[0,.21,0]);
+    const P=.311; cyl(alt?cream:teal,P,.794,0,.161,.023);ring(gold,P,.805,0,.149,band);
     for(let i=0;i<5;i++)cyl(i%2?cream:alt?0x8fa751:0xf0be6d,P,.818+i*.023,0,.093,.024);
     orb(cream,P,.929,0,.094,.026,.094);
     for(let i=0;i<3;i++)orb(alt?0x704170:0xe24248,P+.042*cos(i*2.1),.968,.042*sin(i*2.1),.031,.036,.031);
     leaves(P,.991,0,.047,3);
-    orb(alt?teal:0x8ac5bd,0,.882,-.325,.084,.103,.084);cyl(teal,0,.978,-.325,.038,.083);ring(gold,0,1.02,-.325,.039,tyre);bouquet(0,1.013,-.325,.184,.035,7);
-    for(const angle of alt?[-1.15,1.93]:[-1.91,1.23])chair(x+.824*sin(angle),z+.824*cos(angle),angle);
+    if(alt){orb(teal,0,.882,-.325,.084,.103,.084);cyl(teal,0,.978,-.325,.038,.083);ring(gold,0,1.02,-.325,.039,tyre);bouquet(0,1.013,-.325,.184,.035,7)}else{
+      // A folded linen napkin; keep the letter and the doorway visible.
+      box(cream,.026,.791,-.285,.207,.012,.26,[0,.14,0]);
+      for(const x of [-.05,-.022])box(teal,x,.799,-.285,.009,.003,.238,[0,.14,0]);
+    }
+    for(const angle of alt?[-1.15,1.93]:[-2.97,1.12])chair(x+.765*sin(angle),z+.765*cos(angle)+(angle< -2?.19:0),angle);
   }
-  cafe(1.55,1.8,false);cafe(-2.07,1.73,true);
+  cafe(1.55,1.8,false);cafe(-2.13,1.68,true);
   // Enamel step-through bicycle, cream sidewalls, wicker basket.
   local(3.982,0,1.688,.84);
   const enamel=0x66bcb0,steel=0xb5b5a3,leather=0x8c4629;
@@ -129,12 +137,19 @@ export function terrace(scene){
   for(let i=0;i<18;i++){const a=tau*i/18;rod(0xa56a39,.009,[.612+.14*cos(a),.818,.14*sin(a)],[.612+.206*cos(a),1.041,.206*sin(a)])}
   leaves(.612,1.02,0,.218,26);bouquet(.612,.966,0,.294,.059,16);
   const group=new T.Group();group.name='紫陽花のテラス';scene.add(group);
+  const breeze={value:0};
   for(const [geo,items] of batches){
     const petals=[leaf,floret,daisy,rose].includes(geo);
     const material=new T.MeshStandardMaterial({roughness:petals?.78:.47,side:petals?T.DoubleSide:T.FrontSide});
+    // Only flex blade tips; the stem and static shadow atlas stay anchored.
+    if(geo===leaf)material.onBeforeCompile=s=>{
+      s.uniforms.breeze=breeze;
+      s.vertexShader='uniform float breeze;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+       transformed.z+=.061*position.x*position.x*sin(breeze+dot(instanceMatrix[3].xyz,vec3(1.5,3.,.87)));`);
+    };
     const mesh=new T.InstancedMesh(geo,material,items.length);
     items.forEach(([m,c],i)=>{mesh.setMatrixAt(i,m);mesh.setColorAt(i,new T.Color(c))});
     mesh.castShadow=mesh.receiveShadow=true;group.add(mesh);
   }
-  return (t,day,night)=>{};
+  return (t,day,night)=>{breeze.value=t*1.55+.47*sin(.89*t)};
 }

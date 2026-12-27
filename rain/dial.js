@@ -7,31 +7,50 @@ const sky = [
  ['blizzard','暴雪','M3 7h9a3 3 0 1 0-3-3M2 11h17a2 2 0 1 0-2-2M4 15h4a3 3 0 1 1-3 3M17 14v8m-3.5-6 7 4m-7 0 7-4']
 ];
 const icon = path => `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${path}"/></svg>`;
+const presets=[[0,'午夜'],[6,'清晨'],[12,'正午'],[18,'日落'],[21,'夜晚']];
 const css = `
-#dial{--edge:calc(10px + env(safe-area-inset-right));position:fixed;right:var(--edge);top:50%;transform:translateY(-50%);z-index:12;pointer-events:auto;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;color:#def3ff;font:12px/1.3 system-ui,sans-serif;font-variant-numeric:tabular-nums}
-#dial button{cursor:pointer;background:none;color:inherit;border:0;padding:0;font:inherit;border-radius:50%;-webkit-tap-highlight-color:transparent;transition:background .15s,color .15s}
-#dial svg{display:block;width:22px;height:22px;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;fill:none;pointer-events:none}
-#dial #dial-toggle,#dial-panel{border:1px solid #b5e4ff45;background:linear-gradient(145deg,#153453e6,#081729ea);box-shadow:0 6px 24px #03101f4d,inset 0 1px #defaff14;backdrop-filter:blur(14px)}
-#dial #dial-toggle{display:grid;place-items:center;align-content:center;gap:4px;width:48px;height:68px;border-radius:30px;touch-action:none;font-size:11px}
-#dial-toggle svg{color:#b5efff}#dial #dial-toggle[aria-expanded=true]{border-color:#ffe1a4;color:#ffe1a4}
-#dial-panel{position:absolute;top:50%;right:56px;transform:translateY(-50%);width:min(258px,calc(100vw - 66px - var(--edge) - env(safe-area-inset-left)));padding:10px;border-radius:30px;max-height:94vh;max-height:94dvh;overflow:auto;overscroll-behavior:contain;scrollbar-width:none}
-#dial-panel[hidden]{display:none}
-#dial .dial-wheel{position:relative;aspect-ratio:1;margin:auto;width:min(100%,228px);border-radius:50%;background:radial-gradient(circle,#1a3c56 0%,#132e46 29%,#9bcee73d 30%,transparent 31%,#72c0ff0b 49%,transparent 50%),repeating-conic-gradient(from -30deg,#c6e8ff22 0 .6deg,transparent .6deg 60deg);box-shadow:inset 0 0 0 1px #cfeeff24;touch-action:none}
-#dial [data-mode]{position:absolute;transform:translate(-50%,-50%);width:27%;aspect-ratio:1;display:grid;place-content:center;justify-items:center;gap:3px}
-#dial [aria-pressed=true]{background:#85dfff21;color:#b5efff;box-shadow:inset 0 0 0 1px #a1ecff69}
-#dial button:focus-visible{outline:2px solid #b5efff}
-@media(hover:hover){#dial button:hover{background:#ffffff18}}
-#dial [data-mode].aim{background:#ffe1a429;color:#ffe1a4;box-shadow:inset 0 0 0 1px #ffe1a4,0 0 20px #ffd39a25}
-#dial .dial-core{position:absolute;inset:34%;display:grid;place-content:center;text-align:center;gap:2px;background:#112c43;border-radius:50%;pointer-events:none}
-#dial .dial-core b{color:#ffe1a4;font-size:16px;font-weight:500}
-#dial .dial-time{padding:7px 4px 0;align-self:center}
-#dial input{display:block;appearance:none;-webkit-appearance:none;width:100%;cursor:ew-resize;margin:0;height:40px;touch-action:none;background:repeating-linear-gradient(to right,#def6ff88 0 1px,transparent 1px calc(100% / 24)) center 29px / calc(100% - 18px) 4px no-repeat,linear-gradient(90deg,#364e94,#efad94 25%,#ffeab4 40%,#94dcff 58%,#fa9c74 75%,#44478c 93%) center/100% 6px no-repeat}
-#dial input::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;border-radius:50%;background:#ffefcf;box-shadow:0 0 0 3px #172d49aa,0 0 13px #ffe1a4}
-#dial input::-moz-range-thumb{width:17px;height:17px;border-radius:50%;background:#ffefcf}
-#dial .dial-marks{display:flex;justify-content:space-between}#dial [data-hour]{flex:1;min-height:36px;border-radius:14px}
-@media(max-height:390px) and (min-width:520px){#dial-panel:not([hidden]){width:min(442px,calc(100vw - 66px - var(--edge) - env(safe-area-inset-left)));display:grid;grid-template-columns:46% 54%;gap:2px}#dial .dial-core b{font-size:14px}}
-@media(max-width:314px){#dial .dial-core b{font-size:13px}#dial [data-mode]{font-size:11px}#dial svg{width:18px;height:18px}}
+body div#dial{--sheet:#f8edcf;--seal:#9b321e;--edge:calc(9px + env(safe-area-inset-right));--room:calc(100vw - var(--edge) - 62px - env(safe-area-inset-left));position:fixed;right:var(--edge);top:calc(102px + env(safe-area-inset-top));z-index:12;pointer-events:auto;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;color:#192f29;color-scheme:light;font:700 13px/1.2 var(--print,serif);font-variant-numeric:tabular-nums}
+#dial button{cursor:pointer;background:none;color:inherit;border:0;padding:0;font:inherit;border-radius:0;-webkit-tap-highlight-color:transparent}
+#dial button svg{display:block;width:21px;height:21px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none;pointer-events:none}
+body div#dial #dial-toggle,body div#dial #dial-panel{border:1px solid #273a32;border-radius:2px;background:var(--sheet);box-shadow:0 3px 7px #17150955,inset 0 0 0 3px var(--sheet),inset 0 0 0 4px #837b61;color:inherit}
+body div#dial #dial-toggle{display:grid;place-items:center;align-content:center;gap:3px;width:46px;height:56px;touch-action:none;font:700 11px/1 monospace}
+body div#dial #dial-toggle svg{color:var(--seal)}body div#dial #dial-toggle[aria-expanded=true]{border-color:var(--seal);background:#eed6ac}
+body div#dial #dial-panel{position:fixed;right:calc(var(--edge) + 54px);top:50%;transform:translateY(-50%);width:min(286px,var(--room));padding:12px;max-height:96vh;max-height:calc(100dvh - 16px - 2 * max(env(safe-area-inset-top),env(safe-area-inset-bottom)));overflow:auto;overscroll-behavior:contain;scrollbar-width:none}
+#dial-panel:not([hidden]){display:grid;gap:8px;align-items:center}
+#dial .dial-wheel{position:relative;aspect-ratio:1;margin:auto;width:min(100%,214px);border:3px double #4e5945;border-radius:50%;background:repeating-conic-gradient(from -30deg,#82795e 0 .55deg,transparent .55deg 60deg);touch-action:none}
+#dial [data-mode]{position:absolute;transform:translate(-50%,-50%);width:28%;aspect-ratio:1;display:grid;place-content:center;justify-items:center;gap:2px;border-radius:50%}
+#dial [aria-pressed=true],#dial [data-mode].aim{background:#efd4ac;color:#842411;box-shadow:inset 0 0 0 2px var(--seal)}
+#dial [data-mode].aim{outline:2px dashed var(--seal);outline-offset:2px}
+#dial :focus-visible{outline:2px solid #143f39;outline-offset:1px}
+@media(hover:hover){#dial button:hover{color:var(--seal);text-decoration:underline}}
+#dial .dial-core{position:absolute;inset:34%;display:grid;place-content:center;text-align:center;gap:2px;background:var(--sheet);border:3px double currentColor;border-radius:50%;pointer-events:none}
+#dial .dial-core b{font-size:11px}#dial .dial-core span{color:var(--seal);font-size:16px}
+#dial .dial-time{min-width:0;text-align:center}
+#dial .dial-head{display:flex;align-items:center;justify-content:space-between;border-block:3px double currentColor;padding:4px 0;letter-spacing:.1em}
+#dial .dial-head span{color:var(--seal);border:1px solid;padding:2px;font-size:11px;transform:rotate(-3deg)}
+#dial .dial-clock{display:block;font:bold 42px/1.1 monospace;letter-spacing:.03em;margin-top:4px}
+#dial .dial-track{position:relative;margin:0 0 4px}
+#dial .dial-orbit{display:block;width:100%;stroke:currentColor;fill:none}
+#dial [data-light=sun] .moon,#dial [data-light=moon] .sun{display:none}
+#dial input{position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:ew-resize;touch-action:none}
+#dial .dial-track:focus-within{outline:2px solid var(--seal)}
+#dial .dial-marks{display:flex;border-block:1px solid}
+#dial [data-hour]{flex:1;min-height:44px}#dial [data-hour]+button{border-left:1px dotted #837b61}
+#dial [data-hour] small{display:block;font:700 11px/1.3 monospace;margin-top:2px}
+@media(max-height:510px) and (min-width:470px){body div#dial{top:calc(78px + env(safe-area-inset-top))}body div#dial #dial-panel{width:min(504px,var(--room));grid-template-columns:44% minmax(0,1fr)}#dial [data-mode]{font-size:12px}#dial .dial-core span{font-size:14px}#dial .dial-core b{font-size:10px}}
+@media(max-width:314px),(max-height:510px) and (max-width:530px){#dial [data-hour]{font-size:12px}#dial button svg{width:17px;height:17px}}
 `;
+
+// The three quadratic segments share a horizon at 06:00 and 18:00.
+const orbit=`<svg class="dial-orbit" viewBox="0 0 264 80" aria-hidden="true">
+ <path d="M12 12 Q42 12 72 46 M192 46 Q222 12 252 12" stroke-dasharray="3 3"/>
+ <path d="M72 46 Q132 -22 192 46" stroke="#9b321e" stroke-width="1.8"/>
+ <path d="M12 54H252${Array.from({length:25},(_,i)=>`M${12+i*10} 54v${i%6?4:8}`).join('')}"/>
+ <g text-anchor="middle" stroke="none" fill="currentColor" font-family="monospace" font-size="13">${[0,6,12,18,24].map(h=>`<text x="${12+h*10}" y="76">${String(h).padStart(2,'0')}</text>`).join('')}</g>
+ <path class="dial-needle" stroke="#9b321e" stroke-width="2"/>
+ <g class="dial-light"><circle r="10" fill="var(--sheet)" stroke="none"/>
+ <circle class="sun" r="8" fill="#c44522" stroke="#922917"/>
+ <path class="moon" fill="currentColor" d="M3 -8A8.5 8.5 0 1 0 8 4A8 8 0 0 1 3 -8Z"/></g></svg>`;
 
 export function dial(root,mode,hour,change){
  if(!sky.some(([id])=>id===mode)) mode='rain';
@@ -42,12 +61,16 @@ export function dial(root,mode,hour,change){
  <div class="dial-wheel" role="group" aria-label="选择天气">${sky.map(([id,label,path],i)=>{
   const a=i*Math.PI/3;
   return `<button type="button" data-mode="${id}" style="left:${50+35*Math.sin(a)}%;top:${50-35*Math.cos(a)}%">${icon(path)}${label}</button>`
- }).join('')}<div class="dial-core"><b></b><span></span></div></div>
- <div class="dial-time"><input type="range" aria-label="模拟时间" min="0" max="24" step="0.01">
- <div class="dial-marks">${['午夜','晨曦','正午','黄昏','深夜'].map((s,i)=>`<button type="button" data-hour="${i*6}">${s}</button>`).join('')}</div></div></section>`;
+ }).join('')}<div class="dial-core"><b>天气</b><span></span></div></div>
+ <div class="dial-time">
+ <div class="dial-head">汐见站 · 气象仪<span>観測</span></div>
+ <b class="dial-clock"></b>
+ <div class="dial-track">${orbit}<input type="range" aria-label="模拟时间" min="0" max="24" step="0.01"></div>
+ <div class="dial-marks">${presets.map(([h,s])=>`<button type="button" data-hour="${h}">${s}<small>${String(h).padStart(2,'0')}:00</small></button>`).join('')}</div></div></section>`;
  const $=s=>root.querySelector(s), toggle=$('#dial-toggle'),panel=$('#dial-panel'),wheel=$('.dial-wheel'),range=$('input');
  const buttons=[...wheel.querySelectorAll('button')],marks=[...root.querySelectorAll('[data-hour]')];
- const label=$('.dial-core span'),clock=$('.dial-core b');
+ const label=$('.dial-core span'),clock=$('.dial-clock');
+ const arc=$('.dial-orbit'),light=$('.dial-light'),needle=$('.dial-needle');
  let press=null,held=false,aim=-1,timer;
  function preview(i){
   aim=i;
@@ -60,6 +83,11 @@ export function dial(root,mode,hour,change){
   toggle.innerHTML=icon(path)+`<span>${time}</span>`;
   toggle.setAttribute('aria-label',`天气与时间，${name} ${time}`);
   clock.textContent=time;
+  const day=hour>=6&&hour<18,x=12+hour*10;
+  const y=12+34*((day?hour-12:Math.min(hour,24-hour))/6)**2;
+  arc.dataset.light=day?'sun':'moon';
+  light.setAttribute('transform',`translate(${x} ${y})`);
+  needle.setAttribute('d',`M${x} ${y}V62`);
   range.value=hour;range.setAttribute('aria-valuetext',time);
   buttons.forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
   marks.forEach(b=>b.setAttribute('aria-pressed',+b.dataset.hour===hour));

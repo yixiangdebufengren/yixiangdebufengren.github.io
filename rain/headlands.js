@@ -85,6 +85,17 @@ export function headlands(scene){
         for(let j=0;j<3;j++)lump(x,.12+rand()*.95,-3.9-rand(),1.08,1+rand()*1.38,1.27,0x48575e);
       }
     });
+    // A low apron carries the station slab into the foot of the hill.
+    // Leave the covered crossing (world z >= 1.66) completely open.
+    let previous;
+    for(let i=0;i<=12;i++){
+      const x=9.96+i*.45,edge=3.17+.13*Math.sin(2*i+side);
+      const row=[[x,-1.18,1.25],[x,-.013,1.25],[x,-.013,edge],[x,-.49,edge+.15,.64],[x,-1.12,edge+.36,.4]];
+      if(previous)for(let k=1;k<row.length;k++)face(k===2?0x747774:0x475359,previous[k-1],previous[k],row[k],row[k-1]);
+      if(i===12)for(let k=1;k<4;k++)face(0x45545b,row[0],row[k],row[k+1]);
+      previous=row;
+      lump(x,-.65,edge+.16,.48,.42+.17*Math.cos(i),.29,0x596366);
+    }
     // Close the first rock face around (not across) the bore.
     for(let i=5;i<=7;i++)face(0x526066,[8.48,-1.25,-1.26],first[i-1],first[i]);
     for(let j=0;j<18;j++){

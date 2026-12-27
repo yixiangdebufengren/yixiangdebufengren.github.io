@@ -1,17 +1,19 @@
-import {drinks} from './drinks.js';
+import {drinks} from './drinks.js?v=p23a';
 // Midnight kiosk — dimensions in metres, north wall at -Z.
 export function shop({T,scene,box,rod,sign,glow,hit}) {
   const ink='#172937', steel='#47606a', teal='#12726d', mint='#74ffe1', cream='#fff2cd', coral='#ff6642', oak='#cb8955', silver='#bccaca';
-  const bins=new Map(), doors=[], half=Math.PI/2;
-  // Batch static trim, fixtures and merchandise by illumination and profile.
+  const first=scene.children.length, bins=new Map(), doors=[], half=Math.PI/2;
+  // Batch static trim, fixtures and merchandise by profile.
   function part(x,y,z,w,h,d,c,e=0,round=false,angle=0){
-    const key=e+':'+round;
-    if(!bins.has(key)) bins.set(key,{e,round,items:[]});
-    bins.get(key).items.push([x,y,z,w,h,d,c,angle]);
+    if(!bins.has(round)) bins.set(round,[]);
+    bins.get(round).push([x,y,z,w,h,d,c,angle,e]);
   }
   const can=(x,y,z,d,h,c,e=.28)=>part(x,y,z,d,h,d,c,e,true);
   function pane(...args){const m=box(...args);m.material.depthWrite=false;return m}
   function label(key,...args){const m=sign(...args);if(key&&m)hit(m,key);return m}
+  // A cheap solid shadow caster, excluding shelves, glass and labels.
+  const shell=new T.Mesh(new T.BoxGeometry(8.96,3.8,5.86),new T.MeshBasicMaterial({colorWrite:false,depthWrite:false}));
+  shell.position.set(0,2.1,-2.04);shell.castShadow=true;shell.name='Shop shell';scene.add(shell);
   // Terrazzo floor, threshold and recessed doormat.
   part(0,.09,-2,9,.18,6,steel);
   for(let i=0;i<15;i++)for(let j=0;j<10;j++)part((i-7)*.6,.19,.7-j*.6,.594,.02,.594,(i+j)%2?'#d3cbbc':'#e0d9cb',.14);
@@ -42,15 +44,17 @@ export function shop({T,scene,box,rod,sign,glow,hit}) {
     const x=s*.561;
     const slide=m=>{doors.push([m,m.position.x,s]);return m};
     hit(slide(pane(x,1.42,.886,1.118,2.43,.032,'#a6edf5',.36,.15)),'enter');
-    for(const dx of [-.53,.53])slide(box(x+dx,1.42,.89,.056,2.43,.073,steel,.2));
-    for(const [y,h,c] of [[.285,.14,steel],[1.08,.07,mint],[1.16,.03,coral],[2.59,.09,steel]])slide(box(x,y,.89,1.1,h,.066,c,.42));
-    slide(box(s*.12,1.41,.95,.036,.38,.04,cream,.4));
-    slide(box(s*.12,1.41,.955,.04,.21,.043,coral,.6));
+    // The opaque frame translates rigidly; leave the glass pick target independent.
+    const frame=(x,y,z,w,h,d,c,e)=>part(x,y,z,w,h,d,c,e,s);
+    for(const dx of [-.53,.53])frame(x+dx,1.42,.89,.056,2.43,.073,steel,.2);
+    for(const [y,h,c] of [[.285,.14,steel],[1.08,.07,mint],[1.16,.03,coral],[2.59,.09,steel]])frame(x,y,.89,1.1,h,.066,c,.42);
+    frame(s*.12,1.41,.95,.036,.38,.04,cream,.4);
+    frame(s*.12,1.41,.955,.04,.21,.043,coral,.6);
   }
   part(0,2.71,.84,2.43,.16,.24,ink);
   part(0,2.72,.968,.14,.04,.02,mint,1.15);
   pane(0,2.96,.73,2.18,.34,.03,'#6acfe2',.2,.2);
-  label('enter','←   自动门   →',0,2.46,.992,1.03,.186,teal,cream);
+  label('enter','←   自动门   →',0,2.93,.992,1.03,.186,teal,cream);
   // Three-sided enamel fascia with continuous luminous edging.
   part(0,3.607,-2.04,8.86,.71,5.92,ink,.09);
   for(const [y,h,c,e] of [[3.205,.055,mint,1.1],[3.305,.09,coral,.85],[3.613,.49,teal,.48],[3.897,.052,cream,1.1]]){
@@ -170,7 +174,7 @@ export function shop({T,scene,box,rod,sign,glow,hit}) {
       part(x,y+.117,-4.614,.495,.334,.012,colors[3*j+i],.28);
       for(let k=0;k<3;k++)part(x-(k===2?.08:0),y-.12-k*.05,-4.61,k===2?.3:.46,.019,.015,steel);
       const slot=3*j+i;
-      const cover=label('book:'+slot,'第 '+(slot+1)+' 卷',x,y,-4.55,.565,.655,['#21655f','#8d473c','#35527b','#79536c','#806135','#21655f'][slot],'#ffedc5');
+      const cover=label('book:'+slot,'书架',x,y,-4.55,.565,.655,['#21655f','#8d473c','#35527b','#79536c','#806135','#21655f'][slot],'#ffedc5');
       cover.userData.volume=slot;
       part(x,y+.313,-4.595,.084,.063,.04,ink);
     }
@@ -206,19 +210,50 @@ export function shop({T,scene,box,rod,sign,glow,hit}) {
   label('music','♫   深 夜 电 台',2.71,.705,.127,1.53,.296,ink,mint);
   const led=box(3.61,1.26,.014,.16,.046,.02,mint,.85);
   const unit=new T.BoxGeometry(), cylinder=new T.CylinderGeometry(.5,.5,1,10), tmp=new T.Object3D();
-  for(const {e,round,items} of bins.values()){
-    const mat=new T.MeshStandardMaterial({roughness:round?.3:.56,metalness:round?.26:.06});
-    // Use instance colour for self-lighting as well as diffuse shading.
-    if(e){mat.onBeforeCompile=shader=>{shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * ${e.toFixed(3)};`)};mat.customProgramCacheKey=()=>`kiosk:${e}`}
-    const mesh=new T.InstancedMesh(round?cylinder:unit,mat,items.length);
-    items.forEach(([x,y,z,w,h,d,c,a],i)=>{
+  for(const [profile,items] of bins){
+    const round=profile===true, frame=typeof profile==='number';
+    const mat=new T.MeshStandardMaterial({roughness:frame?1:round?.3:.56,metalness:frame?0:round?.26:.06});
+    // Keep self-lighting per instance rather than compiling a shader per intensity.
+    const geometry=frame?new T.BoxGeometry():round?cylinder:unit;
+    const lights=new T.InstancedBufferAttribute(new Float32Array(items.length),1);
+    geometry.setAttribute('kioskLight',lights);
+    mat.onBeforeCompile=shader=>{
+      shader.vertexShader='attribute float kioskLight; varying float vKioskLight;\n'+shader.vertexShader.replace(
+        '#include <begin_vertex>','#include <begin_vertex>\n vKioskLight = kioskLight;');
+      shader.fragmentShader='varying float vKioskLight;\n'+shader.fragmentShader.replace(
+        '#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * vKioskLight;');
+    };
+    mat.customProgramCacheKey=()=>'kiosk:instance';
+    const mesh=new T.InstancedMesh(geometry,mat,items.length);
+    if(frame){mesh.castShadow=mesh.receiveShadow=true;doors.push([mesh,0,profile])}
+    else mesh.matrixAutoUpdate=false;
+    items.forEach(([x,y,z,w,h,d,c,a,e],i)=>{
+      lights.setX(i,e);
       tmp.position.set(x,y,z);tmp.scale.set(w,h,d);tmp.rotation.y=a;tmp.updateMatrix();
       mesh.setMatrixAt(i,tmp.matrix);mesh.setColorAt(i,new T.Color(c));
     });
     scene.add(mesh);
   }
+  for(let i=first;i<scene.children.length;i++){
+    const m=scene.children[i];
+    if(m!==led && m.matrixAutoUpdate){m.updateMatrix();m.matrixAutoUpdate=false}
+  }
+  // Legacy orbit entry holds opening=1 even after arrival. Release the
+  // sensor once inside, and re-arm as the return journey begins.
+  let lamp,arrival=null,lastOpen;
   return (open,t)=>{
-    for(const [m,x,s] of doors)m.position.x=x+s*open*1.157;
+    if(scene.userData.kioskInside && open>=.999){
+      arrival??=t;
+      const leaving=T.MathUtils.smoothstep(scene.userData.kioskZ,-.74,.61);
+      open=Math.max(leaving,1-T.MathUtils.smoothstep(t-arrival,.23,.92));
+    }else arrival=null;
+    lamp??=scene.children.find(o=>o.isPointLight&&o.position.x===0&&o.position.z===1.5);
+    if(lamp)lamp.intensity=10+10*open;
+    scene.userData.doorGap=open;
+    if(lastOpen!==open){
+      lastOpen=open;
+      for(const [m,x,s] of doors){m.position.x=x+s*open*1.157;m.updateMatrix()}
+    }
     led.scale.x=.71+.17*Math.sin(t*9)+.1*Math.cos(t*17);
   };
 }

@@ -36,6 +36,8 @@ function backdrop(scene,u){
         vec3 sunColor=mix(vec3(1.,.92,.69),vec3(1.,.5,.19),rose);
         float r=length(d-sunDir);
         float light=smoothstep(-.06,.035,sunDir.y+horizon)*(1.-cover*.92);
+        // Distant mountain ridges: cylindrical bearing avoids a seam on a full turn.
+        vec2 bearing=d.xz/max(.001,length(d.xz));
         col+=sunColor*light*(.51*exp(-r*5.)+.92*exp(-r*21.));
         vec2 p=vec2(d.x*3.-d.z*1.7,h*11.)+vec2(clockAir*.023,d.z*.66);
         float n=.53*soft(p)+.26*soft(2.15*p+8.)+.14*soft(4.34*p-6.)+.07*soft(9.2*p);
@@ -44,6 +46,18 @@ function backdrop(scene,u){
         vapor=mix(vapor,vec3(1.,.44,.29),rose*.86);
         col=mix(col,vapor*(.63+.46*n),veil*.79);
         col=mix(col,vec3(1.,.94,.76)*1.4,(1.-smoothstep(.027,.03,r))*light*(1.-veil*.78));
+        float moon=length(d-normalize(vec3(.32,.41-horizon,-.91)));
+        col+=vec3(.50,.68,1.)*(.24*exp(-moon*13.)+1.12*(1.-smoothstep(.014,.016,moon)))*(1.-daylight)*(1.-rose)*(1.-veil)*(1.-cover);
+        if(h<.22 && horizon<.57){
+          for(int i=0;i<2;i++){
+            float j=float(i);vec2 q=bearing*(5.+3.*j)+19.*j;
+            float edge=.012-.045*j+.105*soft(q)+.039*soft(q*2.7)+.013*soft(q*8.);
+            vec3 ridge=mix(vec3(.009,.022,.05),vec3(.165,.32,.43),daylight);
+            ridge=mix(ridge,vec3(.22,.129,.185),rose*.62);
+            float layer=(1.-smoothstep(edge-.003,edge+.003,h))*(1.-smoothstep(.32,.57,horizon));
+            col=mix(col,ridge,layer*(.51+.26*j)*(1.-cover*.51));
+          }
+        }
         vec3 overcast=mix(vec3(.023,.055,.107),vec3(.31,.426,.55),daylight);
         col=mix(col,overcast*(.23+.75*n+.65*haze),cover*.86);
         col+=whiteout*vec3(.13,.192,.235)*(.48+haze*.52)+flash*vec3(.42,.52,.8)*(.31+n);
@@ -64,7 +78,7 @@ function field(scene,u,name,span,count,sea){
     uniforms:{...u,span:{value:span}},
     transparent:true,depthWrite:false,toneMapped:false,
     vertexShader:`uniform vec3 eye;
-      uniform float span,fall,drift,clockAir,squall,viewportH,liquid,windSpeed,fallSpeed,flakeScale;
+      uniform float horizon,span,fall,drift,clockAir,squall,viewportH,liquid,windSpeed,fallSpeed,flakeScale;
       varying float strength,blur,warm,aspectDrop;
       varying vec2 streak;
       void main(){
@@ -81,8 +95,13 @@ function field(scene,u,name,span,count,sea){
         float edge=length(delta)/span;
         float fade=smoothstep(.085,.21,edge)*(1.-smoothstep(.34,.45,edge));
         fade*=smoothstep(.03,.28+.23*k,p.y);
+        // Soft world ceiling, independent of camera altitude. Keep nearby drops in front of the sky.
+        fade*=1.-smoothstep(12.,26.,p.y);
+        float skyRay=delta.y/max(.01,length(delta))${sea?'':'+horizon'};
+        fade*=1.-smoothstep(.015,.27,skyRay)*mix(.64,1.,smoothstep(4.,15.,length(delta)));
         vec3 outside=max(abs(p-${sea==='hill'?'vec3(-.5,0.,-2.))-vec3(3.53,3.63,2.1)':sea?'vec3(-1.2,0.,.26))-vec3(1.79,2.76,1.08)':'vec3(0.,0.,-1.955))-vec3(4.7,4.65,3.345)'},vec3(0.));
         fade*=smoothstep(0.,.32,length(outside));
+        ${sea && sea!=='hill'?'if(p.y<1.85)fade*=smoothstep(.79,.94,length(p.xz-vec2(-4.077,.627)));':''}
         vec4 mv=viewMatrix*vec4(p,1.);
         float z=-mv.z;
         if(fade<.002 || z<.55){
@@ -119,6 +138,7 @@ function field(scene,u,name,span,count,sea){
     fragmentShader:`varying float strength,blur,warm,aspectDrop;
       varying vec2 streak;
       uniform float liquid,precipOpacity;
+      uniform vec3 twilightTint;
       void main(){
         vec2 q=gl_PointCoord*2.-1.;
         float along=dot(q,streak);
@@ -129,7 +149,7 @@ function field(scene,u,name,span,count,sea){
         float halo=1.-smoothstep(.0,1.,r);
         float alpha=mix(.68*core+.32*halo,halo*(.81+.19*along),liquid);
         vec3 cool=mix(vec3(.8,.924,1.),vec3(.51,.73,1.),liquid);
-        gl_FragColor=vec4(mix(cool,vec3(1.,.846,.615),warm),strength*alpha*precipOpacity);
+        gl_FragColor=vec4(mix(cool*twilightTint,vec3(1.,.846,.615),warm),strength*alpha*precipOpacity);
         #include <colorspace_fragment>
       }`
   });
@@ -141,11 +161,33 @@ function field(scene,u,name,span,count,sea){
   };
 }
 
+// Runoff is attached to the enamel lip, not a fifth precipitation shell.
+function runoff(scene){
+  const beads=new T.InstancedMesh(new T.SphereGeometry(1,5,4),new T.MeshBasicMaterial({color:0xb3e8ff,transparent:true,opacity:.6,depthWrite:false}),26);
+  const obj=new T.Object3D();beads.visible=false;beads.name='Eave beads';beads.renderOrder=3;
+  beads.instanceMatrix.setUsage(T.DynamicDrawUsage);beads.boundingSphere=new T.Sphere(new T.Vector3(0,1.7,1.1),5);scene.add(beads);
+  return (t,rain,storm,strength)=>{
+    beads.visible=rain&&strength>.01;if(!beads.visible)return;
+    beads.count=storm?26:14;beads.material.opacity=.64*strength;
+    for(let i=0;i<beads.count;i++){
+      const x=(i%2?1:-1)*(1.32+3*((i*.618034)%1));
+      const phase=(t*(.66+.23*Math.sin(i*41))+(i*.3727)%1)%1;
+      const f=Math.max(0,(phase-.32)/.68),r=.017*(1-.5*f);
+      obj.position.set(x-(storm?.19:.034)*f*f,3.165-2.97*f*f,1.026+.046*f);
+      obj.scale.set(r,.008+.021*Math.min(1,phase/.32)+.086*f,r);
+      obj.updateMatrix();beads.setMatrixAt(i,obj.matrix);
+    }
+    beads.instanceMatrix.needsUpdate=true;
+  };
+}
+
 export function air(scene,cam,sea){
+  const drops=sea?null:runoff(scene);
   const hemi=[],keys=[];
-  scene.traverse(o=>{if(o.isHemisphereLight)hemi.push(o);if(o.isDirectionalLight)keys.push(o)});
+  scene.traverse(o=>{if(o.userData.canopyLight)return;if(o.isHemisphereLight)hemi.push(o);if(o.isDirectionalLight)keys.push(o)});
   const u={eye:{value:new T.Vector3()},sunDir:{value:new T.Vector3()}};
   for(const key of ['daylight','rose','cover','clockAir','flash','horizon','whiteout','fall','drift','squall','viewportH','liquid','windSpeed','fallSpeed'])u[key]={value:0};
+  u.twilightTint={value:new T.Color()};
   u.flakeScale={value:1};u.precipOpacity={value:0};let current=null;
   let sampleTime=0,samples=0,quality=1;
   if(!sea)backdrop(scene,u);
@@ -155,8 +197,9 @@ export function air(scene,cam,sea){
                 field(scene,u,'Horizon weather',246,14100,sea)];
   const scratch=new T.Vector3(),tint=new T.Color();
   const smooth=T.MathUtils.smoothstep;
+  const kind=m=>m==='rain'||m==='storm'?1:m==='snow'||m==='blizzard'?2:0;
+  let previousDensity,previousMode,previousHour,previousFlash;
   return function update(dt,t,mode,hour,inside){
-    const kind=m=>['rain','storm'].includes(m)?1:['snow','blizzard'].includes(m)?2:0;
     if(current===null)current=mode;
     if(kind(current)!==kind(mode)&&u.precipOpacity.value>0){u.precipOpacity.value=Math.max(0,u.precipOpacity.value-dt/1.25);mode=current}
     else{current=mode;u.precipOpacity.value=kind(mode)?Math.min(1,u.precipOpacity.value+dt/1.85):0}
@@ -165,22 +208,36 @@ export function air(scene,cam,sea){
     const snow=ice||mode==='snow',cover=storm?1:ice?.88:mode==='fog'?.79:mode==='rain'?.64:snow?.48:.025;
     const phase=t%13.7,flash=storm?.68*Math.exp(-Math.pow((phase-3.7)*5,2))+.32*Math.exp(-Math.pow((phase-4.2)*4,2)):0;
     cam.getWorldPosition(u.eye.value);
+    if(!sea){scene.userData.kioskInside=inside;scene.userData.kioskZ=u.eye.value.z}
+    const gold=rose*(1-.76*cover);
+    u.twilightTint.value.setRGB(.74,.83,1).lerp(tint.setRGB(1,1,1),day)
+      .lerp(tint.setHex(hour<12?0xffe1d4:0xffba87),gold);
     const horizon=inside?0:T.MathUtils.clamp(-cam.getWorldDirection(scratch).y-.17,0,.69);
-    const az=.55+Math.min(.23,.23*cam.aspect)*Math.cos(angle),el=alt*.92+.065-horizon;
+    const az=.55+.23*Math.cos(angle),el=alt*.92+.065-horizon;
     u.sunDir.value.set(-Math.sin(az)*Math.cos(el),Math.sin(el),-Math.cos(az)*Math.cos(el));
     u.horizon.value=horizon;u.daylight.value=day;u.rose.value=rose;u.cover.value=cover;
     u.flash.value=flash;u.whiteout.value=ice?1:snow?.28:0;u.clockAir.value=t;
-    for(const light of hemi){
-      light.color.setHex(0xaacbff).lerp(tint.setHex(0xe1f2ff),day).lerp(tint.setHex(0xffc5ac),rose*(1-cover)*.6);
-      light.groundColor.setHex(0x756990).lerp(tint.setHex(0xc9bbaa),day);
-      light.intensity=(sea?1.05:1.22)+day*(1.02-.51*cover)+(snow?.37:0)+flash;
-    }
-    for(const light of keys){
-      light.color.setHex(0xbcd1ff).lerp(tint.setHex(0xfff1d3),day).lerp(tint.setHex(0xff9352),rose*(1-cover));
-      light.intensity=(1.25+day*2.15)*(1-cover*.54)+flash*3.1;
-      light.position.set(-6-5*Math.cos(angle),13-7*rose,(sea?-5:6)-day*12);
+    // Cafe lighting is authored by canopy after weather; never overwrite it.
+    if((hemi.length||keys.length) && (previousHour!==hour||previousMode!==mode||previousFlash!==flash)){
+      previousHour=hour;previousMode=mode;previousFlash=flash;
+      for(const light of hemi){
+        light.color.setHex(0xaacbff).lerp(tint.setHex(0xe1f2ff),day).lerp(tint.setHex(0xffc5ac),rose*(1-cover)*.6);
+        light.groundColor.setHex(0x756990).lerp(tint.setHex(0xc9bbaa),day);
+        light.intensity=(sea?1.05:1.22)+day*(1.02-.51*cover)+(snow?.37:0)+flash;
+      }
+      for(const light of keys){
+        light.color.setHex(0xbcd1ff).lerp(tint.setHex(0xfff1d3),day).lerp(tint.setHex(hour<12?0xffb293:0xff8f4a),gold);
+        light.intensity=(1.25+day*2.15)*(1-cover*.54)+flash*3.1;
+        if(!sea){
+          // World-space solar bearing is invariant under orbit and phone rotation.
+          const solar=smooth(alt,-.32,0);
+          light.position.set(-8*Math.sin(az)-2*Math.cos(angle),5+9*Math.abs(alt),6-13*solar);
+          light.intensity*=1-.36*cover;
+        }else light.position.set(-6-5*Math.cos(angle),13-7*rose,-5-day*12);
+      }
     }
     const rain=storm||mode==='rain';
+    drops?.(t,rain,storm,u.precipOpacity.value);
     // The shop uses a narrower projection than the platform. Compensate for
     // angular coverage, not orbit radius (changing periods swims on zoom).
     const focal=cam.projectionMatrix.elements[5];
@@ -198,7 +255,7 @@ export function air(scene,cam,sea){
       }
     }
     const density=rain||snow?coverage*(storm||ice?1:rain?.72:.56)*quality:0;
-    for(const set of fields)set(density);
+    if(previousDensity!==density){previousDensity=density;for(const set of fields)set(density)}
     if(!density)return;
     u.flakeScale.value=Math.min(2,globalThis.devicePixelRatio||1);
     u.viewportH.value=(globalThis.innerHeight||800)*u.flakeScale.value;

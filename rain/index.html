@@ -2,43 +2,45 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="only light">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#081526">
 <title>雨夜便利店 · 异乡人</title>
-<link rel="stylesheet" href="./ui.css?room=4">
+<link rel="stylesheet" href="./ui.css?v=tide2">
+<link rel="stylesheet" href="./reading.css?v=clock1">
 </head>
 <body data-scene="loading">
 <canvas id="world" aria-label="雨夜便利店三维场景"></canvas>
 <header class="mast">
   <div class="identity">
-    <svg viewBox="0 0 42 42" aria-hidden="true"><path d="M5 22a16 16 0 0 1 32 0q-4-4-8 0-4-4-8 0-4-4-8 0-4-4-8 0ZM13 22q0-11 8-16 8 5 8 16M21 3v3m0 16v11a4 4 0 0 1-8 0"/><path class="drops" d="m6 28-2 4m27-5-3 6m9-4-2 4"/></svg>
     <div><h1>异乡人</h1><small>雨夜便利店</small></div>
   </div>
-  <div class="tools frosted">
+  <div class="tools">
+    <button type="button" id="roam">散步</button>
     <button id="reset" title="重置视角" aria-label="重置视角" disabled><svg viewBox="0 0 24 24"><path d="M4 10a8.2 8.2 0 1 1 1 7M4 5v5h5"/></svg></button>
     <button id="help" title="使用帮助" aria-label="使用帮助"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2.2q-2 1.1-2 2.3m0 3.4v.1"/></svg></button>
     <a id="classic" href="../?classic=1">经典版</a>
   </div>
 </header>
-<div id="dial"></div><button id="hillRoute" hidden></button><button id="snap" hidden>拍照</button><span hidden id="roomTips">菜单 · 文章　咖啡 · 今日一篇<br>甜点 · 标签　台历 · 归档</span><button id="myFilm" hidden>相册</button><button id="walk"></button><div id="veil"></div>
+<div id="dial"></div><button id="hillRoute" hidden></button><button id="snap" hidden>拍照</button><span hidden id="roomTips">菜单 · 文章　咖啡 · 今日一篇<br>甜点 · 标签　台历 · 归档</span><button id="myFilm" hidden>相册</button><output hidden id="walkHint"></output><button id="directRoute" hidden></button><button id="walk"></button><div id="veil"></div>
 <div class="notice" role="status">
   <div class="waiting"><i></i>正在点亮店灯…</div>
   <div class="offline"><strong>雨夜便利店</strong>场景暂时无法显示，仍可浏览博客。<a href="./">重新加载</a></div>
 </div>
 <footer class="dock">
   <button id="door" disabled><span>进店</span><svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
-  <nav aria-label="博客导航" class="frosted">
-    <a href="../" data-key="posts"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>书架</a>
-    <a href="../tags/" data-key="tags"><svg viewBox="0 0 24 24"><path d="M3 4a1 1 0 0 1 1-1h8l9 9-9 9-9-9Z"/><circle cx="8" cy="8" r="1.2"/></svg>标签</a>
-    <a href="../archives/" data-key="archives"><svg viewBox="0 0 24 24"><path d="M3 4h18v4H3zM5 8v12h14V8m-9 5h4"/></svg>归档</a>
-    <a href="../music/" data-key="music"><svg viewBox="0 0 24 24"><path d="M9 17V6l11-3v12M9 10l11-3"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="16" rx="3" ry="2.5"/></svg>音乐</a>
-    <a href="../about/" data-key="about"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg>关于</a>
+  <nav aria-label="博客导航">
+    <a href="../" data-key="posts">书架</a>
+    <a href="../tags/" data-key="tags">标签</a>
+    <a href="../archives/" data-key="archives">归档</a>
+    <a href="../music/" data-key="music">音乐</a>
+    <a href="../about/" data-key="about">关于</a>
   </nav>
 </footer>
 <dialog id="reader" aria-labelledby="heading">
   <div class="sheet">
     <div class="titlebar"><h2 id="heading"></h2><button id="close" aria-label="回到场景" autofocus>回到场景<svg viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></svg></button></div>
-    <section id="page" hidden></section><div id="guide" hidden><button id="cold">打开饮料柜</button></div>
+    <section id="page" hidden></section><div id="guide" hidden><p>散步时，左下方向盘行走，拖动画面环顾，双指调整视野。键盘也可以用 WASD。点俯瞰返回，往店门走可自动进出，沿走廊走或点木牌都能到下一站。</p><p>在便利店挑一本新书，按住书封可看完整篇名，到车站翻漂流书箱、去站台左侧的卖店取阅今日一篇，或去花日和点一壶今日推荐。</p><button id="cold">打开饮料柜</button></div>
     <div id="library">
       <input id="query" type="search" placeholder="搜索标题、标签或日期" aria-label="搜索标题、标签或日期" autocomplete="off">
       <div id="filters"></div><div id="count" role="status"></div><div id="items"></div>
@@ -46,7 +48,7 @@
   </div>
 <section id="radio" hidden><p id="track"></p><audio controls preload="none" style="width:100%"></audio></section></dialog>
 <script>setTimeout(function(){if(document.body.dataset.scene==='loading')document.body.dataset.scene='failed'},12000)</script>
-<script type="module" async src="./ui.js"></script>
-<script type="module" src="./main.js?room=4"></script>
+<script type="module" async src="./ui.js?v=p23a"></script>
+<script type="module" src="./main.js?v=cloud1"></script>
 <dialog id="eggNote"><h3></h3><p></p><form method="dialog"><button>折好收起</button></form></dialog><dialog id="memoryPrint"><img id="oldPrint" alt="汐见站的两个人"><form method="dialog"><button>那天，我们等了下一班车。 · 收起</button></form></dialog></body>
 </html>

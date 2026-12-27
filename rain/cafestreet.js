@@ -1,5 +1,5 @@
 import * as T from './three.js';
-import {horizon} from './horizon.js';
+import {harbour} from './harbour.js?v=p23a';
 
 // Project the lit shopfront onto the wet paving without a second scene render.
 const weather=`
@@ -24,9 +24,11 @@ if(rainFilm+iceCover>.001){
   float radius=length(fract(cell)-.33-vec2(id,fract(id*13.))*.34);
   float ring=(1.-smoothstep(.006,.029,abs(radius-age*.32)))*(1.-age)*drops;
   float jitter=(patchNoise(st*vec2(4.,29.)+streetTime*.35)-.5)*.36+ring*.16;
-  float ray=st.y/max(.01,eye.z);
+  float ray=(st.y+.09)/max(.01,eye.z);
   vec2 facade=vec2(st.x-ray*eye.x,ray*eye.y)+vec2(jitter,jitter*.73);
   float panes=step(0.,ray)*step(.01,eye.z)*(1.-smoothstep(3.1,3.55,abs(facade.x+.5)))*(1.-smoothstep(1.,1.36,abs(facade.y-1.45)));
+  // The timber door and three mullions interrupt the reflected panes.
+  panes*=smoothstep(.04,.105,abs(facade.x-.08))*smoothstep(.04,.105,abs(facade.x-1.22));
   vec3 reflection=mistColor*(.45+.43*(1.-eye.y));
   reflection=mix(reflection,vec3(1.,.43,.13)*(.48+.36*(1.-streetDay))*(.29+.7*smoothstep(.02,.13,abs(fract(facade.x*.92)-.5))),panes);
   outgoingLight=mix(outgoingLight,mix(outgoingLight*.71,reflection,.11+.49*pool)+vec3(.32,.42,.48)*ring*(.28+pool),rainFilm);
@@ -38,8 +40,7 @@ if(rainFilm+iceCover>.001){
 }`;
 
 export function street(scene){
- const first=scene.children.length,sky=horizon(scene);
- for(const item of scene.children.slice(first))if(item.isLight)scene.remove(item);
+ const sky=harbour(scene);
  const u={mistColor:{value:scene.fog.color}};
  for(const key of ['rainFilm','iceCover','streetTime','streetDay','drops'])u[key]={value:0};
  const paving=new T.MeshLambertMaterial(),matte=new T.MeshLambertMaterial(),windows=new T.MeshBasicMaterial();
@@ -106,7 +107,12 @@ export function street(scene){
   for(let k=.24;k<w;k+=.51)put(x-w/2+k,.46,z,.48,.31+.23*rand(),.4,greens[k*2%3|0],leaf);
  }
  function house(x,z,h,front,roof,side){
-  put(x,h/2-.06,z,4.7,h,3.8,front);put(x,.19,z,4.79,.5,3.9,ash);
+  put(x,h/2-.06,z,4.7,h,3.8,front);
+  // Recess shadow beneath the fascia, downpipes on the two outer stiles.
+  for(const sign of [-1,1]){
+   put(x,h-.125,z+sign*1.91,4.69,.22,.042,new T.Color(front).multiplyScalar(.58));
+   put(x+sign*2.235,h*.5-.025,z+side*2.16,.045,h,.045,coal,pole);
+  }put(x,.19,z,4.79,.5,3.9,ash);
   // Stepped gable tucked under the eaves, with rain gutters and a ridge cap.
   for(let k=0;k<6;k++)put(x,h+k*.16,z,4.69,.18,3.8-k*.64,front);
   for(const s of [-1,1]){
@@ -135,9 +141,9 @@ export function street(scene){
   hedge(x+(door<x?1:-1),garden,2.64);
   if(h>4&&idx%3!==1){
    const y=h-.58,rail=face+side*.73;
-   for(const d of [-1,1])put(x+d*1.82,y-.45,rail,.05,1.02,.05,coal);
+   for(const d of [-1,1])put(x+d*1.82,y-.64,rail,.05,1.34,.05,coal);
    put(x,y,rail,3.78,.043,.043,coal);
-   put(x,y-.98,face+side*.38,3.84,.09,.86,cedar);
+   put(x,y-1.32,face+side*.38,3.84,.09,.86,cedar);
    for(let i=0;i<5;i++){
     const xx=x-1.4+i*.69,len=.47+rand()*.32;
     put(xx,y-len/2,rail,.54,len,.04,[bone,0xa8ccd4,0xd98e77,0x55768b,bone][i],cube,matte,.07*(i-2));
@@ -153,7 +159,7 @@ export function street(scene){
   const x=i*6.3+(side<0?.6:0),z=side>0?-1.35-rand()*1.32:18.6+rand()*.9;
   house(x,z,idx%3===0?3.1:4.85+rand()*.55,[0xe8d8b8,0xadbdb9,0xd0b1a0,0xe5e1ce][idx%4],[0x385366,0x794a36,0x405157][idx%3],side);idx++;
  }
- for(const [x,z,h] of [[-8,-4,3.7],[-15.7,1,4.9],[-23,-5,5.3],[8.7,-4,3.2],[11,-6,4.3],[-14,16,5],[4,17,4.6],[-4,17,5],[-26,16,4]]){
+ for(const [x,z,h] of [[-8,-4,3.7],[-15.7,1,4.9],[-22.05,-5.83,5.3],[9.1,-4,3.2],[12.4,-6.53,4.3],[-14,15.54,5],[7.7,15.86,4.6],[-7.45,15.83,5],[-26,15.57,4]]){
   put(x,h*.34,z,.19,h*.77,.19,cedar,pole);
   for(let j=0;j<12;j++){
    const a=j*2.4,r=h*.27*(1-j/14);
@@ -161,23 +167,27 @@ export function street(scene){
   }
  }
  // Weathered seawall and two irregular, overlapping shelves of breakwater stone.
- for(let i=-48;i<48;i+=3){
+ for(let i=-66;i<66;i+=3){
   put(i+1.5,-1.61,-9,2.97,3.06,.39,0x717e83);
-  if(i%9!==0)hedge(i+1.5,-7.44,2.95);
+  if(Math.abs(i+1.5)>5&&i%9!==0)hedge(i+1.5,-7.44,2.95);
   for(let j=0;j<5;j++){
    const r=.8+rand()*.82;
    put(i+j*.61,-2.78,-9.45-(j%2)*1.47-rand()*.69,r,r*(j%2?.47:1.12),r*1.33,[0x566d74,0x668289,0x45656c][j%3],leaf,matte,rand(),rand());
   }
  }
- // A low, wooded headland softens the ends of the waterfront.
+ // Continuous bank under the back gardens; irregular headlands wrap the quay.
+ put(0,-2.1,36,133,4.1,10.06,0x466554);
  for(const side of [-1,1])for(let i=0;i<11;i++){
-  const x=side*(32+i*3.4),z=-11-rand()*7;
-  put(x,-3.2,z,9,4+rand()*5,8,greens[i%3],leaf);
-  put(x,-1,24,10,7+rand()*8,10,greens[i%3],leaf);
+  const x=side*(34+i*3.4),z=-13-rand()*3;
+  put(x,-3.2,z,7,3.4+rand()*3.3,7,greens[i%3],leaf);
+  for(let j=0;j<4;j++){
+   const phase=i*4+j;
+   put(x+side*(j-2),-2.72,z-4.7+Math.sin(phase),2.31,1.54+.71*Math.cos(phase*.7),2.56,phase%2?0x4c6364:0x566d67,leaf,matte,phase*.46,phase*.31);
+  }
  }
  let glazing;
  for(const {g,m,items} of batches.values()){
-  const mesh=new T.InstancedMesh(g,m,items.length);mesh.name=m===paving?'Shiomi pavement':'Shiomi quarter';
+  const mesh=new T.InstancedMesh(g,m,items.length);mesh.matrixAutoUpdate=false;mesh.name=m===paving?'Shiomi pavement':'Shiomi quarter';
   items.forEach(([matrix,color],i)=>{mesh.setMatrixAt(i,matrix);mesh.setColorAt(i,color)});
   if(m===windows)glazing=mesh;
   mesh.receiveShadow=m!==windows;scene.add(mesh);
@@ -188,19 +198,21 @@ export function street(scene){
   const a=glazing.instanceMatrix.array,k=i*16;
   return Math.abs(Math.sin(Math.round(a[k+12]/3.15)*42+Math.floor(a[k+13]/2)*17+Math.round(a[k+14]/6)*31)*891)%1;
  });
+ const mistByMode={rain:.64,storm:.95,snow:.48,blizzard:.9,fog:.77};
  let lastHour=-1;
  function update(t,mode,hour,snow=0,wet=0){
   sky(t,mode,hour);
   const day=T.MathUtils.smoothstep(Math.sin((hour-6)*Math.PI/12),-.23,.32);
   u.streetTime.value=t;u.streetDay.value=day;u.iceCover.value=snow;u.rainFilm.value=wet*(1-snow);
   u.drops.value=mode==='storm'?1:mode==='rain'?.8:0;
-  const mist=({rain:.64,storm:.95,snow:.48,blizzard:.9,fog:.77})[mode]||0;
+  const mist=mistByMode[mode]||0;
   scene.fog.near=8-5*mist;
-  scene.fog.far=Math.min(scene.fog.far,104-59*mist);
+  scene.fog.far=Math.min(scene.fog.far,120-73*mist);
   if(hour!==lastHour){
    const smooth=T.MathUtils.smoothstep;
    rooms.forEach((r,i)=>{
-    const lit=hour<12?smooth(5.9-hour,.1+r,1+r)*.13+smooth(hour,4.3+r,5.1+r):1-smooth(hour,21+3*r,22+3*r);
+    const late=.12+.32*smooth(r,.8,.98);
+    const lit=hour<12?late+(1-late)*smooth(hour,4.3+r,5.1+r):1-(1-late)*smooth(hour,20.5+2.4*r,21.5+2.4*r);
     tint.copy(dark).lerp(amber,lit*(.55+.45*r)).lerp(blue,smooth(day,.12+r*.4,1));
     glazing.setColorAt(i,tint);
    });

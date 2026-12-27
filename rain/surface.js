@@ -23,7 +23,12 @@ export function surface(scene,sea){
     for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){
       const x=left+(right-left)*i/nx,z=back+(front-back)*j/nz;
       let bank=0,wear=0,mask=1;
-      if(type===3){
+      if(type===4){
+        const edge=Math.min(x-left,right-x,z-back,front-z);
+        mask=smooth(edge,0,.105);
+        bank=.17+.59*(1-smooth(edge,.13,.51));
+        if(sea)bank*=.61;
+      }else if(type===3){
         const edge=abs(z-(sea?3.25:5.3));
         bank=smooth(edge,.65,1.16)*(1-smooth(edge,1.19,1.34));
         wear=1-smooth(edge,.22,.9);
@@ -48,14 +53,18 @@ export function surface(scene,sea){
         }
       }
       const k=positions.length/3;
-      positions.push(x,y,z);profile.push(bank,wear,mask,type);
+      positions.push(x,type===4&&sea?y-(z-.26)*.09:y,z);profile.push(bank,wear,mask,type);
       if(i&&j)indices.push(k-nx-2,k-1,k,k-nx-2,k,k-nx-1);
     }
   }
   if(sea){
+    patch(-2.92,.52,-.74,1.26,2.626,.085,4);
     patch(-9.99,9.99,-.84,5.02,.008,.1,2);
     patch(-11.77,-10,1.91,4.59,.038,.09,3);
   }else{
+    patch(-4.37,4.37,-4.87,.87,4.026,.16,4);
+    patch(-5.66,-4.54,.8,1.56,2.186,.07,4);
+    patch(4.59,5.27,1.56,2.1,1.689,.06,4);
     patch(-12,8,2.6,12,.018,.16,0);
     patch(-12,8,-12,-6.4,.018,.3,0);
     patch(-12,-6.2,-6.4,2.6,.018,.21,0);
@@ -69,7 +78,7 @@ export function surface(scene,sea){
   const geo=new T.BufferGeometry();geo.setIndex(indices);
   geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));
   geo.setAttribute('profile',new T.Float32BufferAttribute(profile,4));
-  const uniforms={field:{value:noiseMap()},snow:{value:0},wet:{value:0},clock:{value:0},rain:{value:0},day:{value:0}};
+  const uniforms={afterglow:{value:0},field:{value:noiseMap()},snow:{value:0},wet:{value:0},clock:{value:0},rain:{value:0},day:{value:0}};
   const mat=new T.ShaderMaterial({uniforms,transparent:true,depthWrite:false,defines:{COAST:+sea},
     vertexShader:`
       attribute vec4 profile;
@@ -88,7 +97,7 @@ export function surface(scene,sea){
       varying vec4 vShape;
       varying vec3 vPoint;
       uniform sampler2D field;
-      uniform float snow,wet,clock,rain,day;
+      uniform float snow,wet,clock,rain,day,afterglow;
       // Intersect the reflected sightline with the height of a nearby light.
       float gleam(vec3 ray,vec3 lamp,vec2 wobble){
         vec2 d=vPoint.xz+ray.xz*(lamp.y/max(.08,ray.y))-lamp.xz+wobble;
@@ -109,7 +118,8 @@ export function surface(scene,sea){
         vec3 ray=vec3(-eye.x,eye.y,-eye.z);
         vec2 wobble=(b.ba+c.ba-1.)*.54;
         float spec;
-        if(vShape.w>2.5){
+        if(vShape.w>3.5)spec=0.;
+        else if(vShape.w>2.5){
           #if COAST
             vec2 post=vec2(-11.008,3.25);
           #else
@@ -124,13 +134,14 @@ export function surface(scene,sea){
           #endif
         }
         vec3 ice=mix(vec3(.28,.40,.59),vec3(.76,.86,.95),day);
+        ice=mix(ice,vec3(.87,.53,.41),afterglow*.54);
         ice*=.74+.43*n.r+.18*(fine.b-.5)+.13*bank;
         ice+=vec3(.26,.105,.022)*spec;
         float ripple=0.;
         if(rain>0. && wet>0.){
           vec2 cell=p*1.64;
           vec4 seed=texture2D(field,(floor(cell)+.5)/128.);
-          float age=fract(clock+seed.b);
+          float age=fract(clock*(.72+.54*seed.a)+seed.b);
           float r=length(fract(cell)-.32-.36*seed.rg);
           float wave=r-.29*age;
           float aa=clamp(fwidth(r),.009,.065);
@@ -138,6 +149,7 @@ export function surface(scene,sea){
         }
         float fresnel=1.-clamp(eye.y,0.,1.);
         vec3 water=mix(vec3(.012,.025,.052),vec3(.34,.54,.77),pool*(.13+.47*fresnel*fresnel+.25*day));
+        water=mix(water,vec3(.86,.26,.12),afterglow*pool*(.12+.36*fresnel));
         water+=vec3(1.,.51,.16)*spec*(.25+pool)+vec3(.55,.79,1.)*(.11*rim+.94*ripple);
         float solid=cover*(.92-.30*traffic);
         float liquid=wet*(.23+.29*pool+.18*ripple)*(1.-solid);
@@ -148,12 +160,17 @@ export function surface(scene,sea){
       }`});
   const mesh=new T.Mesh(geo,mat);mesh.renderOrder=-1;mesh.visible=false;
   mesh.name='Weather skin';scene.add(mesh);
+  let lastMode,lastHour;
   return (t,mode,hour,snow,wet)=>{
     mesh.visible=snow>.001||wet>.001;
     if(!mesh.visible)return;
     uniforms.snow.value=snow;uniforms.wet.value=wet;
-    uniforms.day.value=smooth(Math.cos((hour-12)*Math.PI/12),-.3,.45);
+    uniforms.clock.value=t*1.46;
+    if(lastMode===mode&&lastHour===hour)return;
+    lastMode=mode;lastHour=hour;
+    const altitude=Math.cos((hour-12)*Math.PI/12);
+    uniforms.day.value=smooth(altitude,-.24,.36);
+    uniforms.afterglow.value=(1-smooth(abs(altitude),.015,.43))*(hour<12?.53:1)*(mode==='clear'?1:mode==='storm'?.12:.46);
     uniforms.rain.value=mode==='storm'?1:mode==='rain'?.68:0;
-    uniforms.clock.value=(t*1.46)%256;
   };
 }

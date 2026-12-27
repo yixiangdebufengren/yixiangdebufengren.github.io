@@ -1,9 +1,9 @@
 import * as T from './three.js';
-import {air} from './air.js';
-import {street} from './cafestreet.js?room=2';
-import {cafe} from './kissaten.js?room=2';
-import {terrace} from './terrace.js';
-import {canopy} from './canopy.js';
+import {air} from './air.js?v=cloud1';
+import {street} from './cafestreet.js?v=p23a';
+import {cafe} from './kissaten.js?v=p23a';
+import {terrace} from './terrace.js?v=p23a';
+import {canopy} from './canopy.js?v=p23a';
 export function bloom(cam){
  const scene=new T.Scene(),hits=[],road=street(scene),shop=cafe(scene,hits),flowers=terrace(scene),light=canopy(scene),weather=air(scene,cam,'hill');
  function piece(g,c,x,y,z,parent=scene){const m=new T.Mesh(g,new T.MeshStandardMaterial({color:c,side:T.DoubleSide}));m.position.set(x,y,z);parent.add(m);return m}
@@ -14,8 +14,8 @@ export function bloom(cam){
  const wings=[-1,1].map(d=>{const p=new T.Group();butterfly.add(p);for(const i of [0,1]){const m=piece(new T.SphereGeometry(1,12,8),i?0xf59338:0xffda69,d*.087,0,i?.05:-.042,p);m.scale.set(i?.064:.091,.012,i?.053:.084)}return p});
  const petals=new T.InstancedMesh(new T.SphereGeometry(1,7,4),new T.MeshStandardMaterial({color:0xffb8bb}),42),o=new T.Object3D();scene.add(petals);petals.frustumCulled=false;
  const motes=new T.Group();scene.add(motes);for(let i=0;i<9;i++){const m=piece(new T.SphereGeometry(.022,6,4),0xffea82,0,0,0,motes);m.material.emissive.setHex(0xfada53);m.material.emissiveIntensity=3}
- return {scene,hits,tick(dt,t,mode,hour,snow,wet,key,a,opening=0){
- const day=T.MathUtils.smoothstep(Math.sin((hour-6)*Math.PI/12),-.23,.29);weather(dt,t,mode,hour,false);road(t,mode,hour,snow,wet);shop(t,day,1-day,opening);flowers(t,day,1-day);light(t,mode,hour);
+ return {scene,hits,tick(dt,t,mode,hour,snow,wet,key,a,opening=0,covered=false){
+ const day=T.MathUtils.smoothstep(Math.sin((hour-6)*Math.PI/12),-.23,.29);weather(dt,t,covered?"clear":mode,hour,false);road(t,mode,hour,snow,wet);shop(t,day,1-day,opening,mode,hour);flowers(t,day,1-day);light(t,mode,hour);
  butterfly.visible=key==='wing'&&mode==='clear';if(butterfly.visible){let u=Math.min(1,a/5),v=Math.max(0,(a-9)/3);butterfly.position.set(1.5-5*(1-u)**2+4*v,1.16+1.6*(1-u)+v*2+.16*Math.sin(6*a)*(1-u),1.68+Math.sin(a*2)*.55*(1-u));butterfly.scale.setScalar(Math.min(1,a,12-a));wings.forEach((w,i)=>w.rotation.z=(i?1:-1)*(.58+.57*Math.sin(a*(u===1&&!v?5:28))))}
  petals.visible=key==='gust';if(petals.visible){for(let i=0;i<42;i++){const u=T.MathUtils.clamp((a-i*.11)/7,0,1);o.position.set(-4.1+9*u+Math.sin(i),.04+(1-u)*(2+Math.sin(i*5)+.42*Math.sin(a*3+i)),1.4+1.6*Math.cos(i*7+u*3));o.rotation.set(i+u*8,i,u*17);o.scale.set(.043,.008,.028).multiplyScalar(Math.sin(Math.PI*u));o.updateMatrix();petals.setMatrixAt(i,o.matrix)}petals.instanceMatrix.needsUpdate=true}
  motes.visible=key==='flies';if(motes.visible)motes.children.forEach((m,i)=>{m.position.set(2+1.9*Math.sin(i*4+a*.22),1+.6*Math.sin(a+i),2+Math.sin(i));m.scale.setScalar(Math.min(1,a,12-a)*(.8+.6*Math.sin(i+a*2)))})

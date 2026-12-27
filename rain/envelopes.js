@@ -44,7 +44,7 @@ export function envelope(scene,sea=false){
   mesh.scale.setScalar(size);
   mesh.rotation.set(-lean,sea?.12:1.69,0,'YXZ');
   // Bottom front edge rests on the bench / the clear end of the till.
-  mesh.position.set(sea?-.71:-1.397,(sea?.4525:1.262)+size*(.31*Math.cos(lean)+.018*Math.sin(lean)),sea?.17:-.35);
+  mesh.position.set(sea?-1.58:-1.397,(sea?.4525:1.262)+size*(.31*Math.cos(lean)+.018*Math.sin(lean)),sea?.17:-.35);
   mesh.userData.action=sea?'reply':'letter';
   // Only inflate the picking volume; return the visible mesh to non-recursive rays.
   const proxy=new T.Mesh(new T.BoxGeometry(1.28,sea?1.12:.9,.135),mesh.material);
