@@ -62,6 +62,25 @@
   document.addEventListener('click', event => {
     if (event.target.closest?.('a[data-rain-entry]')) event.stopPropagation();
   }, true);
+  let fallback=null;
+  function closeMenu(){if(!fallback)return;const {panel,mask}=fallback;fallback=null;panel.classList.remove('open');mask.style.removeProperty('display')}
+  document.addEventListener('click',e=>{
+    if(fallback && (e.target.closest?.('#menu-mask,#sidebar-menus a')||!e.target.closest?.('#sidebar-menus')))closeMenu();
+    const toggle=e.target.closest?.('#toggle-menu');if(!toggle)return;
+    setTimeout(()=>{
+      const panel=document.getElementById('sidebar-menus'),mask=document.getElementById('menu-mask');
+      if(!toggle.isConnected||!panel||!mask)return;
+      // A suspended transition can leave the open drawer outside the viewport.
+      setTimeout(()=>{
+        if(panel.classList.contains('open')&&panel.getBoundingClientRect().left>=innerWidth){
+          for(const a of panel.getAnimations?.()||[])if(a.transitionProperty==='transform')a.finish();
+        }
+      },650);
+      if(panel.classList.contains('open'))return;
+      fallback={panel,mask};mask.style.display='block';panel.classList.add('open');
+    },0);
+  },true);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
   mount();
-  document.addEventListener('pjax:complete', mount);
+  document.addEventListener('pjax:complete',()=>{closeMenu();mount()});
 })();

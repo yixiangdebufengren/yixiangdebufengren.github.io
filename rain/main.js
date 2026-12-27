@@ -33,7 +33,7 @@ import {OrbitControls} from './OrbitControls.js?v=p23a';
 import {Reflector} from './Reflector.js?v=p23a';
 import {shop} from './shop.js?v=p23a';
 import {street} from './street.js?v=even1';
-import {ui} from './ui.js?v=p23a';
+import {ui} from './ui.js?v=shelf1';
 const canvas=document.querySelector('#world'), V=(...a)=>new T.Vector3(...a);
 function classic(){try{localStorage.removeItem('yxr.rain')}catch{}location.assign('../?classic=1')}
 const view=ui(flag=>toggle?.(flag),()=>reset(),classic);

@@ -110,9 +110,11 @@ function setup(){
     shortcuts.hidden=!resetFilters.hidden||!shortcuts.childElementCount;
     count.textContent=rows.length?`${selected?selected+' · ':''}${rows.length} 篇`:posts.length?'没有匹配的文章':'暂无公开文章';
     const list=document.createDocumentFragment();items.classList.toggle('timeline',archive);
+    const rack=mode==='posts'&&place==='town';items.classList.toggle('bookRack',rack);
     let group;
     for(const p of rows){
       const a=el('a');a.href=p.url;
+      if(rack){a.style.setProperty('--binding',['#21655f','#8d473c','#35527b','#79536c','#806135','#315846'][p.i%6]);a.setAttribute('aria-label','阅读：'+p.title)}
       a.onclick=e=>{if(!modified(e)){e.preventDefault();readBook(p)}};
       const title=el('span',p.title,'entryTitle');
       if(archive){

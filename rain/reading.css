@@ -103,3 +103,11 @@
 
 #reader .sheet,#reader .sheet *,#eggNote,#eggNote *{-webkit-text-fill-color:currentColor;text-shadow:none}
 #reader #items.timeline time,#reader #track,#reader #page .leaf article :is(p,li,td,th){color:var(--text)}
+
+#reader #items.bookRack{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(119px,46%),1fr));gap:22px 13px;padding:8px 4px 24px}
+#reader #items.bookRack a{display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;background:#fff3d6;color:#352318;min-height:169px;padding:11px 9px 13px 13px;border:0;border-left:7px solid var(--binding);border-radius:1px;box-shadow:inset 3px 0 #0001,0 2px #fff8e7,0 4px #bba57b,1px 6px 6px #29160536;overflow-wrap:anywhere}
+#reader #items.bookRack .entryTitle{color:#352318;font:700 16px/1.5 var(--print);white-space:normal;overflow:visible;display:block}
+#reader #items.bookRack .folio{color:var(--binding);border-bottom:2px solid;padding-bottom:5px}
+#reader #items.bookRack .entryInfo{display:flex;flex-wrap:wrap;gap:3px;color:#563d2b}
+#reader #items.bookRack time{font-size:12px;color:#563d2b}
+#reader #items.bookRack a:active{transform:translateY(-3px)}
